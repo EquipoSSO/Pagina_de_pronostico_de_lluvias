@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planificación de lluvias | Barrick</title>
+<style>
+:root{--blue:#00557E;--gold:#A39161;--ink:#132231;--muted:#55585a;--paper:#fff;--bg:#F6F7F6;--line:#d9dcde;--green:#51857A;--red:#C62325;--orange:#D4644B;--yellow:#ECB731;--grey:#6D6E71}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,Helvetica,sans-serif}button,input,select{font:inherit}
+button,select,input{border:1px solid #bdc5c9;border-radius:5px;background:white;color:var(--ink);padding:9px 12px;min-height:39px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--blue);background:#eaf1f5}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #A39161;outline-offset:2px}
+.primary{background:var(--blue);color:white;border-color:var(--blue)}.primary:hover{background:#003f5e;color:white}
+.brandbar{background:white;border-top:5px solid var(--gold);border-bottom:1px solid var(--line)}
+.brandinner{max-width:1440px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:20px 30px;gap:22px}
+.logo{display:block;width:235px;height:auto;max-width:42vw;margin:8px 18px}
+.brandtag{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);font-weight:bold;text-align:right}
+.hero{background:var(--blue);color:white;border-bottom:5px solid var(--gold)}
+.heroinner{max-width:1440px;margin:auto;padding:23px 30px 25px}
+.eyebrow{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;font-weight:bold;color:#e9dfc4}
+h1{font-size:clamp(28px,4vw,45px);letter-spacing:-1.3px;margin:8px 0 5px}h2{font-size:21px;color:var(--blue);margin:0}h3{font-size:16px;margin:0;color:var(--blue)}
+.hero p{margin:0;color:#e4eff5;font-size:16px}.hero .stamp{margin-top:12px;font-size:12px;color:#e4eff5}
+main{max-width:1440px;margin:auto;padding:20px 30px 42px}
+.toolbar,.tabs,.settings{display:flex;gap:9px;align-items:end;flex-wrap:wrap}.toolbar{margin-bottom:15px}.field{display:flex;flex-direction:column;gap:5px}
+label,.muted{font-size:12px;color:var(--muted);font-weight:600}.grow{flex:1}
+.notice{border-left:4px solid var(--gold);background:#fffdf6;padding:11px 15px;border-radius:4px;margin:10px 0 15px;font-size:13px;line-height:1.5}
+.tabs{border-bottom:1px solid var(--line);padding-bottom:9px;margin:16px 0}.tabs button{border-color:transparent;background:transparent;color:var(--blue)}.tabs button.active{background:var(--blue);color:white}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:8px}
+.card{padding:15px 16px;border-top:3px solid var(--gold)}.card strong{display:block;font-size:29px;color:var(--blue);letter-spacing:-1px;margin:5px 0}.card small{color:var(--muted);font-size:12px}
+.panel{margin:15px 0;overflow:hidden}.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:15px 18px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 17px;padding:13px 18px;font-size:12px;color:var(--muted)}
+.key{display:inline-flex;align-items:center;gap:6px}.swatch{width:13px;height:13px;border-radius:2px;display:inline-block;border:1px solid #0002}
+.chartwrap,.tablewrap{overflow-x:auto}.chartwrap{padding:14px 18px 8px}
+.rainchart{display:flex;align-items:stretch;gap:7px;min-width:max-content;border-bottom:1px solid var(--line);padding-bottom:6px}
+.axis{display:flex;flex-direction:column;justify-content:space-between;height:148px;width:38px;text-align:right;padding:3px 0;color:var(--muted);font-size:11px}
+.barbtn{display:flex;flex-direction:column;align-items:center;justify-content:end;min-width:72px;padding:5px 6px;border:1px solid transparent;background:transparent;border-radius:4px;font-weight:normal;gap:4px}
+.barbtn:hover,.barbtn.selected{border-color:var(--gold);background:#faf7ee}.barvalue{font-size:13px;font-weight:bold;color:var(--ink)}
+.bartrack{height:134px;width:43px;display:flex;align-items:end;justify-content:center;background:repeating-linear-gradient(to top,#dce1e3 0 1px,transparent 1px 33px)}
+.bar{width:32px;min-height:2px;border-radius:3px 3px 0 0;display:block}
+.partial{background-image:repeating-linear-gradient(135deg,transparent 0 5px,#ffffff80 5px 8px)!important}
+.dry{background:#c7c8ca}.light{background:var(--green)}.moderate{background:var(--gold)}.heavy{background:var(--red)}.missing{background:#fff;border:1px dashed #858b8d}
+.barlabel{font-size:12px;font-weight:bold;color:var(--blue)}.barstatus{font-size:10px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);line-height:1.5;padding:10px 18px}
+table{width:100%;border-collapse:collapse;min-width:650px;text-align:left}
+th{background:#eef1f2;font-size:12px;color:var(--blue);padding:10px 12px;white-space:nowrap}
+td{border-top:1px solid var(--line);padding:10px 12px;font-size:14px}tbody tr:hover{background:#f8f8f5}
+.badge{display:inline-block;border-radius:4px;padding:4px 7px;font-weight:bold;font-size:11px;color:white;white-space:nowrap}
+.badge.dry,.badge.missing{color:var(--ink)}.mm{font-size:17px;color:var(--blue);font-weight:bold}
+.weather{width:38px;height:34px;vertical-align:middle}.detailgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 18px}
+.shift{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px}.hourline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding:6px 0;font-size:13px}
+details{background:white;border:1px solid var(--line);border-radius:8px;padding:14px 17px;margin-top:14px}summary{cursor:pointer;color:var(--blue);font-weight:bold}
+.sourceitem{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.settings{margin-top:10px}
+dialog{border:1px solid var(--line);border-radius:8px;max-width:min(450px,95vw);color:var(--ink);padding:20px}dialog::backdrop{background:#13223166}
+#message{white-space:pre-line;color:#704b12;font-size:13px}.summarytext{padding:13px 18px;line-height:1.55;background:#f6f7f6;border-left:4px solid var(--gold);margin:12px 18px;border-radius:3px}
+footer{font-size:12px;color:var(--muted);line-height:1.5;margin-top:18px}
+#dropzone{border:1px dashed #8b9ba4;background:#fff;padding:14px;text-align:center;border-radius:5px;color:var(--muted);margin:12px 0}
+[hidden]{display:none!important}
+@media(max-width:850px){main,.heroinner,.brandinner{padding-left:14px;padding-right:14px}.cards{grid-template-columns:repeat(2,1fr)}.detailgrid{grid-template-columns:1fr}.brandtag{font-size:10px}.logo{margin:6px;width:180px}.grow{display:none}}
+@media print{.toolbar,.tabs,button,details,#dropzone,dialog{display:none!important}body{background:white}.hero{background:white;color:var(--blue)}.hero p,.hero .stamp,.eyebrow{color:var(--blue)}.panel,.card{break-inside:avoid}.bar,.badge,.swatch{print-color-adjust:exact}.chartwrap,.tablewrap{overflow:visible}}
+
+/* Refinamiento visual: misma estructura y paleta corporativa */
+.card,.panel{box-shadow:0 5px 22px rgba(0,54,79,.045);transition:box-shadow .2s ease,transform .2s ease}
+@media(hover:hover){.card:hover{box-shadow:0 9px 25px rgba(0,54,79,.09);transform:translateY(-2px)}}
+.card{position:relative;padding-right:64px;border-radius:11px}
+.metric-icon{position:absolute;right:14px;top:15px;width:39px;height:39px;display:grid;place-items:center;background:#eef5f6;border:1px solid #dce9e9;border-radius:12px;color:var(--blue)}
+.metric-icon svg{width:27px;height:27px}
+.panel{border-radius:11px}.head{background:linear-gradient(90deg,#fff,#f8faf9)}
+.bar{border-radius:5px 5px 0 0;box-shadow:inset 0 1px 0 #ffffff55}
+.barbtn{transition:background .15s ease,border-color .15s ease}.barbtn:hover{transform:translateY(-1px)}
+.tabs button.active,.primary{box-shadow:0 3px 9px #00557e22}
+.weather-heading{display:inline-flex;align-items:center;gap:10px}.weather-heading svg{width:25px;height:25px;color:var(--blue)}
+@media print{
+ @page{size:A4 portrait;margin:11mm}
+ body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .barbtn{display:flex!important;min-width:45px!important;padding:4px 2px!important;break-inside:avoid;transform:none!important}
+ .rainchart{min-width:0!important;gap:2px!important;width:100%;justify-content:space-between}
+ .bartrack{width:27px!important}.bar{width:23px!important}
+ .barvalue{font-size:10px!important}.barlabel{font-size:9px!important}.barstatus{font-size:8px!important}
+ .chartwrap{overflow:visible!important;padding:8px 10px}
+ .panel,.card{box-shadow:none!important;transform:none!important}
+ .metric-icon{background:#eef5f6!important}
+ #matrix button{display:inline-block!important;min-height:0;padding:4px 5px}
+ #planView{display:block!important}#hourView{display:none!important}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .panel{break-inside:avoid-page}
+ .bar,.badge,.swatch,.hero,.metric-icon{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+}
+
+/* Capa moderna e indicadores */
+body{font-family:"Segoe UI Variable","Segoe UI",system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{border-radius:9px}
+.toolbar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px}
+.tabs{display:inline-flex;background:#e8ecee;border:0;border-radius:12px;padding:4px}
+.card,.panel,details{border-radius:14px}.card strong{font-size:27px}
+.status{--tone:var(--grey);background:#fff;border:1px solid var(--line);border-left:10px solid var(--tone);border-radius:14px;padding:18px 22px;display:grid;grid-template-columns:1fr 1.25fr;gap:24px;align-items:center}
+.status h2{color:var(--ink);font-size:25px}.status p{margin:6px 0 0;color:var(--muted);line-height:1.5}
+.strip{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin:8px 0 4px}
+.strip i{height:34px;border-radius:3px;background:#dce8e5}.strip i.wet{background:var(--blue)}
+.strip i.none{background:repeating-linear-gradient(135deg,#fff 0 3px,#d9dcde 3px 5px)}
+.scale{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.bartrack{position:relative}.bartrack:before,.bartrack:after{content:"";position:absolute;left:0;right:0;bottom:var(--m);border-top:1px dashed var(--gold)}
+.bartrack:after{bottom:var(--h);border-color:var(--red)}
+.tablewrap{max-height:520px;overflow:auto}th{position:sticky;top:0;z-index:1}
+#matrix td:first-child{position:sticky;left:0;background:#fff;font-weight:700}
+#message:not(:empty){position:fixed;right:16px;bottom:16px;max-width:min(380px,90vw);background:#fff;border:1px solid var(--gold);border-radius:10px;padding:12px 16px;box-shadow:0 8px 30px #0002;z-index:20}
+@media(max-width:850px){.status{grid-template-columns:1fr;padding:15px}.strip{gap:1px}}
+@media(max-width:480px){.cards{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.tablewrap{max-height:none}th{position:static}.strip i,.status{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+/* Versión publicada: los datos llegan solos desde datos/lluvias.csv */
+#upload,#dropzone,details{display:none!important}
+/* Resumen para correo */
+#emailDialog{max-width:min(760px,95vw);width:760px}#emailDialog .field{margin-top:10px}
+#emailDialog textarea{font:13px/1.5 Consolas,"Courier New",monospace;width:100%;min-height:330px;border:1px solid #bdc5c9;border-radius:9px;padding:10px 12px;resize:vertical;color:var(--ink)}
+#emailDialog .settings{justify-content:flex-end}#emailNote:empty{display:none}
+</style></head>
+<body>
+<div class="brandbar"><div class="brandinner"><img class="logo" alt="Barrick" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNjEuOTk3NTkiIGhlaWdodD0iNTYuMDE4NDQ4IiB2aWV3Qm94PSIwIDAgMzYxLjk5NzU5IDU2LjAxODQ0OCI+CiAgPHBhdGggc3R5bGU9ImZpbGw6I2EzOTE2MTtzdHJva2Utd2lkdGg6MC40NjY0MzE3MSIgZD0ibSAzNDYuNjk4Nyw1Ni4wMTg0NDggYyAzLjIxODMsLTEuMzA2MDA4IDExLjYxNDEsLTYuMTEwMjU1IDE1LjI5ODksLTcuMTgzMDQ4IC0zLjY4NDgsMCAtMS44NjU3LDAuMDQ2NjQgLTUuNTUwNSwwLjA0NjY0IEMgMjM3LjYwMDMsNDkuNTM1MDQ4IDExOC44MDAxLDUwLjU2MTE5NyAwLDUyLjQ3MzU2NyBjIDExNS41ODE3LDEuOTEyMzcgMjMxLjExNjksMi44OTE4NzcgMzQ2LjY5ODcsMy41NDQ4ODEiLz4KICA8cGF0aCBkPSJtIDMxMi44ODI0LDEuMDI2MTUgaCAxMC4wMjgyIHYgMTcuODY0MzM0IGggMC40NjY1IEwgMzQ2LjY5ODcsMS4wMjYxNSBoIDEzLjUyNjUgbCAtMjYuMzUzNCwxOS40OTY4NDUgMjguMTI1OCwyMi42Njg1ODEgaCAtMTQuMDg2MiBsIC0yNC40NDEsLTIwLjcwOTU2OCBoIC0wLjU1OTggdiAyMC43MDk1NjggaCAtMTAuMDI4MiB6IG0gLTIwLjI0MzIsOS44ODgzNTIgQyAyODguNDg4LDcuNjQ5NDggMjg0LjY2MzIsNi43NjMyNiAyODAuNzkxOSw2Ljc2MzI2IGMgLTExLjYxNDIsMCAtMTkuMzEwMyw2LjY2OTk3MyAtMTkuMzEwMywxNS4wNjU3NDQgMCw5LjAwMjEzMiA3LjY5NjEsMTUuNjcyMTA1IDE5LjMxMDMsMTUuNjcyMTA1IDQuNTI0MywwIDguOTA4OCwtMS41MzkyMjQgMTIuNjQwMywtNS4xMzA3NDggbCA4LjI1NTgsNC40MzExMDEgYyAtNS4wODQxLDUuMjI0MDM1IC0xMi43MzM2LDcuNTA5NTUgLTIwLjk4OTQsNy41MDk1NSAtMTcuMzUxMywwIC0yOS43NTg0LC04LjgxNTU1OSAtMjkuNzU4NCwtMjEuOTY4OTMzIEMgMjUwLjk0MDIsOC44MTU1NTkgMjYzLjM0NzMsMCAyODAuNjk4NiwwIGMgNy42NDk0LDAgMTQuMTc5NSwxLjg2NTcyNyAxOS43Myw2LjY2OTk3MyB6IE0gMjI3LjA1ODksMS4wMjYxNSBoIDEwLjAyODMgdiA0Mi4xNjU0MjYgaCAtMTAuMDI4MyB6IG0gLTU0LjM4NTksMCBoIDE5LjU5MDEgYyAxMC44MjEyLDAgMjAuOTg5NCwyLjYxMjAxNyAyMC45ODk0LDEyLjA4MDU4MSAwLDYuMDYzNjEyIC00LjcxMDksMTAuNTQxMzU3IC0xMy4wNiwxMS40Mjc1NzcgbCAxNC45NzI0LDE4LjY1NzI2OCBIIDIwMy4wODQzIEwgMTkwLjAyNDIsMjUuMzI3MjQyIGggLTcuMzIyOSBWIDQzLjE5MTU3NiBIIDE3Mi42NzMgWiBtIDE3LjgxNzcsMTcuODY0MzM0IGMgNS42NDM4LDAgMTIuMjY3MSwtMC4zNzMxNDUgMTIuMjY3MSwtNS44MzAzOTYgMCwtNC45OTA4MiAtNi4yMDM1LC01LjU5NzE4MSAtMTEuMzgwOSwtNS41OTcxODEgaCAtOC42NzU2IFYgMTguODkwNDg0IFogTSAxMTguMDA3MiwxLjAyNjE1IGggMTkuNTkwMSBjIDEwLjgyMTIsMCAyMC45ODk0LDIuNjEyMDE3IDIwLjk4OTQsMTIuMDgwNTgxIDAsNi4wNjM2MTIgLTQuNzEwOSwxMC41NDEzNTcgLTEzLjA2LDExLjQyNzU3NyBsIDE0Ljk3MjQsMTguNjU3MjY4IEggMTQ4LjQxODUgTCAxMzUuMzU4NCwyNS4zMjcyNDIgaCAtNy4zMjI5IHYgMTcuODY0MzM0IGggLTEwLjAyODMgeiBtIDE3LjgxNzcsMTcuODY0MzM0IGMgNS42NDM4LDAgMTIuMjY3MSwtMC4zNzMxNDUgMTIuMjY3MSwtNS44MzAzOTYgMCwtNC45OTA4MiAtNi4yMDM1LC01LjU5NzE4MSAtMTEuMzgwOSwtNS41OTcxODEgaCAtOC42NzU2IFYgMTguODkwNDg0IFogTSA3NC4yNTU5LDEuMDI2MTUgaCA4LjY3NTYgTCAxMDcuMTg2LDQzLjE5MTU3NiBIIDk1LjcxMTcgTCA5MC40NDExLDMzLjUzNjQ0IEggNjYgbCAtNS4wMzc0LDkuNjU1MTM2IEggNDkuNzY4MiBaIE0gODYuOTg5NSwyNy4wOTk2ODIgNzguMzEzOCw5LjkzNDk5NSA2OS40OTgzLDI3LjA5OTY4MiBaIE0gMC4wNDY2LDEuMDI2MTUgaCAyMS45MjIzIGMgOC40ODkxLDAgMTcuMjU4LDIuOTM4NTE5IDE3LjI1OCwxMC41ODggMCw0Ljc1NzYwMyAtMy45NjQ3LDcuOTI5MzM5IC05Ljc5NTEsOS4yMzUzNDcgdiAwLjEzOTkzIGMgNy4wODk4LDAuNjA2MzYxIDEyLjE3MzksNC43NTc2MDMgMTIuMTczOSwxMC4xNjgyMTEgMCw5LjE4ODcwNSAtMTAuNjgxMywxMi4wMzM5MzggLTIxLjMxNiwxMi4wMzM5MzggSCAwLjA0NjYgWiBtIDEwLjAyODMsMTcuMTE4MDQ0IGggOS4xNDIgYyA2LjY3LDAgMTAuMDI4MywtMi4xNDU1ODYgMTAuMDI4MywtNS4zMTczMjIgMCwtMy42MzgxNjcgLTMuMzU4MywtNS40MTA2MDggLTEwLjkxNDUsLTUuNDEwNjA4IGggLTguMjU1OCB6IG0gMCwxOC42MTA2MjUgaCA5LjIzNTMgYyA1LjE3NzQsMCAxMi4zMTM4LC0wLjY1MzAwNSAxMi4zMTM4LC02LjIwMzU0MiAwLC00LjQzMTEwMSAtMy44MjQ3LC01Ljk3MDMyNiAtMTEuOTQwNiwtNS45NzAzMjYgaCAtOS42MDg1IHoiIHN0eWxlPSJmaWxsOiMwMDU1ODE7c3Ryb2tlLXdpZHRoOjAuNDY2NDMxNzEiLz4KPC9zdmc+Cg=="><div class="brandtag">Medio ambiente<br>Monitoreo meteorológico</div></div></div>
+<div class="hero"><div class="heroinner"><div class="eyebrow">Planificación de campo</div><h1>Proyección de lluvias</h1><p>Precipitaciones previstas por área de trabajo</p><div id="stamp" class="stamp">Fuente · informes PDF</div></div></div>
+<main>
+<section class="toolbar" aria-label="Filtros">
+<div class="field"><label for="projects">Área / proyecto</label><select id="projects"></select></div>
+<div class="field"><label for="from">Desde</label><input type="date" id="from"></div>
+<div class="field"><label for="to">Hasta</label><input type="date" id="to"></div>
+<button id="all">Todo el periodo</button><div class="grow"></div>
+<button id="email">Resumen para correo</button><button id="thresholds">Umbrales de lluvia</button><button id="csv">Exportar CSV</button><button id="print">Imprimir</button><button id="upload" class="primary">Cargar PDF</button>
+<input id="files" type="file" accept=".pdf,application/pdf" multiple hidden>
+</section>
+<div id="sampleNote" class="notice" hidden></div>
+<div class="tabs" role="tablist"><button id="planTab" class="active" role="tab" aria-selected="true">Planificación diaria</button><button id="hourTab" role="tab" aria-selected="false">Detalle horario</button></div>
+<section class="status" id="status" aria-live="polite">
+<div><h2 id="statusTitle"></h2><p id="statusText"></p></div>
+<div><b id="stripTitle"></b><div class="strip" id="strip"></div>
+<div class="scale"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
+<div class="muted">Azul: con lluvia · Verde claro: seco · Rayado: sin dato</div></div>
+</section>
+<div class="cards">
+<div class="card"><span class="metric-icon"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 5C18 14 12 21 12 29a12 12 0 0 0 24 0C36 21 30 14 24 5Z" stroke="currentColor" stroke-width="2.5"/><path d="M18 30c0 4 3 7 7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span><div class="muted">Lluvia acumulada</div><strong id="total">—</strong><small>Periodo seleccionado</small></div>
+<div class="card"><span class="metric-icon"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M12 29a10 10 0 0 1 1-20 14 14 0 0 1 26 7 8 8 0 0 1-2 16H12Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="m17 36-2 5m12-5-2 5m12-5-2 5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span><div class="muted">Días con lluvia</div><strong id="wet">—</strong><small>Según datos disponibles</small></div>
+<div class="card"><span class="metric-icon"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M12 27a10 10 0 0 1 1-19 14 14 0 0 1 26 8 8 8 0 0 1-2 15H12Z" stroke="currentColor" stroke-width="2.5"/><path d="m25 29-7 11h7l-2 6 11-14h-8l3-7" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg></span><div class="muted">Días de lluvia fuerte*</div><strong id="strong">—</strong><small id="strongLabel">Umbral configurable</small></div>
+<div class="card"><span class="metric-icon"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M9 29a10 10 0 0 1 3-19 14 14 0 0 1 26 8 8 8 0 0 1-3 14H9Z" stroke="currentColor" stroke-width="2.4"/><path d="m16 36-2 5m12-5-2 5m12-5-2 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><div class="muted">Mayor acumulado diario</div><strong id="peak">—</strong><small id="peakDate">Periodo seleccionado</small></div>
+<div class="card"><div class="muted">Próxima lluvia</div><strong id="next">—</strong><small id="nextNote"></small></div>
+<div class="card"><div class="muted">Ventana seca más larga</div><strong id="window">—</strong><small id="windowNote"></small></div>
+<div class="card"><div class="muted">Máxima intensidad horaria</div><strong id="hourMax">—</strong><small id="hourMaxNote"></small></div>
+<div class="card"><div class="muted">Cobertura de datos</div><strong id="coverage">—</strong><small id="coverageNote"></small></div>
+</div>
+<div id="planView" role="tabpanel">
+<section class="panel"><div class="head"><h2 class="weather-heading"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M8 21a7 7 0 0 1 1-14 10 10 0 0 1 18 7 6 6 0 0 1-5 10H8" stroke="currentColor" stroke-width="2"/><path d="m11 26-1 3m8-3-1 3m8-3-1 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Proyección de precipitación</h2><span class="muted">mm / día</span></div>
+<div id="legend" class="legend"></div><div class="chartwrap"><div class="rainchart" id="chart"></div></div>
+<div class="note">Selecciona una barra para ver el detalle. *Clasificación operativa por acumulado diario, ajustable para cada operación. No equivale a una alerta meteorológica oficial.</div>
+<div id="summary" class="summarytext" role="status"></div></section>
+<section class="panel"><div class="head"><h2>Calendario de lluvias</h2><span class="muted" id="count"></span></div>
+<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Condición</th><th>Precipitación</th><th>Horas con lluvia</th><th>Cobertura</th><th>Detalle</th></tr></thead><tbody id="days"></tbody></table></div>
+<div class="note">Una barra con trama indica cobertura horaria parcial. Un día sin datos no se interpreta como seco.</div></section>
+<section class="panel"><div class="head"><h2>Comparación entre áreas</h2><span class="muted">Selecciona una celda para ver el día</span></div>
+<div class="tablewrap"><table id="matrix"></table></div><div class="note" id="matrixNote"></div></section>
+</div>
+<div id="hourView" role="tabpanel" hidden>
+<section class="panel"><div class="head"><h2>Detalle de condiciones</h2><select id="daySelect" aria-label="Fecha"></select></div>
+<div id="hourGrid"></div><div class="note">Las horas corresponden a la fecha local del informe. Se muestran únicamente los registros disponibles.</div></section>
+<section class="panel"><div class="head"><h2>Otros parámetros del día</h2></div><div class="cards" id="otherCards" style="padding:0 14px"></div>
+<div class="note">Promedios de los registros disponibles. La temperatura, nubosidad y viento complementan la revisión de lluvias.</div></section>
+</div>
+<details><summary>Fuentes PDF y respaldos</summary>
+<p class="muted">Conecta una carpeta para revisar sus PDF mientras la página esté abierta. El navegador solicita permiso de lectura.</p>
+<div class="settings"><button id="connect">Conectar carpeta</button><button id="sync">Revisar ahora</button><button id="backup">Exportar respaldo</button><button id="restore">Restaurar respaldo</button><input id="jsonfile" type="file" accept=".json" hidden></div>
+<div id="folderStatus" class="note">Sin carpeta conectada.</div><div id="sources"></div>
+</details>
+<div id="dropzone">Arrastra aquí tus PDF o utiliza Cargar PDF.</div>
+<div id="message" role="status"></div>
+<footer>Herramienta de apoyo para la planificación de viajes. Confirma las condiciones de ruta y los avisos oficiales antes de desplazarte. Los datos se actualizan solos cuando llega un nuevo pronóstico. <a href="https://commons.wikimedia.org/wiki/File:Barrick_Gold_logo.svg" target="_blank" rel="noopener">Origen del logotipo</a>.</footer>
+</main>
+<dialog id="thresholdDialog"><form id="thresholdForm"><h2>Umbrales de planificación</h2>
+<p class="muted">Define los límites de acumulación diaria en mm para la leyenda.</p>
+<div class="field"><label for="moderate">Inicio de lluvia moderada (mm/día)</label><input id="moderate" type="number" min="0.1" step="0.1" required></div>
+<div class="field"><label for="heavy">Inicio de lluvia fuerte (mm/día)</label><input id="heavy" type="number" min="0.2" step="0.1" required></div>
+<div class="settings"><button type="button" id="cancel">Cancelar</button><button class="primary" type="submit">Guardar</button></div>
+</form></dialog>
+<dialog id="emailDialog" aria-labelledby="emailTitle"><h2 id="emailTitle">Resumen para correo</h2>
+<p class="muted">Incluye todas las áreas cargadas para el periodo seleccionado. Revisa y ajusta el texto antes de enviarlo.</p>
+<div id="emailNote" class="notice" role="status"></div><div class="field"><label for="emailSubject">Asunto</label><input id="emailSubject"></div>
+<div class="field"><label for="emailBody">Mensaje</label><textarea id="emailBody" spellcheck="true"></textarea></div>
+<div class="settings"><button type="button" id="emailClose">Cerrar</button><button type="button" id="emailCopy">Copiar mensaje</button><button type="button" class="primary" id="emailOpen">Abrir en correo</button></div>
+</dialog>
+<script>
+const ForecastPDF = (() => {
+ const bytesToString = b => {
+  let s = "";
+  for (let i=0;i<b.length;i+=8192) s+=String.fromCharCode(...b.subarray(i,i+8192));
+  return s;
+ };
+ const stringToBytes = s => Uint8Array.from(s,c=>c.charCodeAt(0)&255);
+ const hexBytes = s => {
+  s=s.replace(/\s/g,""); if(s.length%2)s+="0";
+  return Uint8Array.from(s.match(/../g)||[],v=>parseInt(v,16));
+ };
+ function ascii85(input) {
+  let s=bytesToString(input).replace(/\s/g,"").replace(/^<~/,"").replace(/~>.*$/s,""), out=[], group=[];
+  function flush(n){let v=0;for(const x of group)v=v*85+x;const a=[(v>>>24)&255,(v>>>16)&255,(v>>>8)&255,v&255];out.push(...a.slice(0,n));group=[]}
+  for(const c of s){if(c==="z"&&!group.length){out.push(0,0,0,0);continue}const n=c.charCodeAt(0)-33;if(n<0||n>84)continue;group.push(n);if(group.length===5)flush(4)}
+  if(group.length){const n=group.length;while(group.length<5)group.push(84);flush(n-1)}
+  return Uint8Array.from(out);
+ }
+ async function decode(obj) {
+  if(!obj || !obj.stream)return new Uint8Array();
+  let b=obj.stream;
+  const fm=obj.body.match(/\/Filter\s*(\[[^\]]*\]|\/[\w]+)/);
+  const filters=fm?(fm[1].match(/\/[\w]+/g)||[]):[];
+  for(const f of filters){
+   if(f==="/FlateDecode"||f==="/Fl"){
+    if(typeof DecompressionStream==="undefined")throw Error("Este navegador no admite descompresión PDF. Usa Edge o Chrome actualizado.");
+    b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer());
+   }else if(f==="/ASCII85Decode"||f==="/A85")b=ascii85(b);
+   else if(f==="/ASCIIHexDecode"||f==="/AHx")b=hexBytes(bytesToString(b).split(">")[0]);
+   else throw Error("Compresión PDF no admitida: "+f);
+   if(b.length>64*1024*1024)throw Error("Flujo PDF demasiado grande.");
+  }
+  return b;
+ }
+ function objectsFrom(s,map) {
+  const re=/(\d+)\s+(\d+)\s+obj\b/g;let m;
+  while((m=re.exec(s))){
+   const end=s.indexOf("endobj",re.lastIndex);if(end<0)break;
+   const body=s.slice(re.lastIndex,end);let stream=null;
+   const st=/\bstream(?:\r\n|\n|\r)/.exec(body);
+   if(st){
+    const start=st.index+st[0].length, direct=body.slice(0,st.index).match(/\/Length\s+(\d+)(?!\d)(?!\s+\d+\s+R)/);
+    let stop=direct?start+Number(direct[1]):body.lastIndexOf("endstream");
+    if(stop>=start&&stop<=body.length)stream=stringToBytes(body.slice(start,stop).replace(direct?/$^/:/[\r\n]+$/,""));
+   }
+   map.set(Number(m[1]),{body:st?body.slice(0,st.index):body,stream});
+   re.lastIndex=end+6;
+  }
+ }
+ function dictAt(s,pos){
+  if(s.slice(pos,pos+2)!=="<<")return "";
+  let depth=0;
+  for(let i=pos;i<s.length-1;i++){
+   const t=s.slice(i,i+2);
+   if(t==="<<"){depth++;i++}else if(t===">>"){depth--;i++;if(!depth)return s.slice(pos,i+1)}
+  }
+  return "";
+ }
+ function entry(s,key,map) {
+  const m=new RegExp("/"+key+"\\b\\s*").exec(s);if(!m)return "";
+  const p=m.index+m[0].length;
+  if(s.slice(p,p+2)==="<<")return dictAt(s,p);
+  const ref=s.slice(p).match(/^(\d+)\s+\d+\s+R/);
+  return ref?(map.get(Number(ref[1]))?.body||""):"";
+ }
+ function unicodeHex(h){
+  const b=hexBytes(h);let s="";
+  for(let i=0;i+1<b.length;i+=2)s+=String.fromCharCode((b[i]<<8)|b[i+1]);
+  return s||bytesToString(b);
+ }
+ function cmap(s){
+  const map=new Map(), widths=new Set();
+  function put(src,dst){src=src.toUpperCase();map.set(src,unicodeHex(dst));widths.add(src.length/2)}
+  for(const sec of s.matchAll(/beginbfchar([\s\S]*?)endbfchar/g))
+   for(const m of sec[1].matchAll(/<([\da-f]+)>\s*<([\da-f]+)>/gi))put(m[1],m[2]);
+  for(const sec of s.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)){
+   for(const m of sec[1].matchAll(/<([\da-f]+)>\s*<([\da-f]+)>\s*(<([\da-f]+)>|\[([^\]]*)\])/gi)){
+    const first=parseInt(m[1],16),last=parseInt(m[2],16);if(last-first>65536)continue;
+    const arr=m[5]?[...m[5].matchAll(/<([\da-f]+)>/gi)].map(v=>v[1]):null;
+    for(let i=0;i<=last-first;i++){
+     let dst=arr?arr[i]:(BigInt("0x"+m[4])+BigInt(i)).toString(16).padStart(m[4].length,"0");
+     if(dst)put((first+i).toString(16).padStart(m[1].length,"0"),dst);
+    }
+   }
+  }
+  return {map,widths:[...widths].sort((a,b)=>b-a)};
+ }
+ function tokenize(s){
+  let i=0;
+  function next(){
+   while(i<s.length){
+    if(/\s|\0/.test(s[i])){i++;continue}
+    if(s[i]==="%"){while(i<s.length&&!/[\r\n]/.test(s[i]))i++;continue}
+    break;
+   }
+   if(i>=s.length)return null;
+   let c=s[i++];
+   if(c==="("){
+    let depth=1, a=[];
+    while(i<s.length&&depth){
+     let x=s[i++];
+     if(x==="\\"){
+      if(i>=s.length)break;
+      x=s[i++];const esc={n:10,r:13,t:9,b:8,f:12};
+      if(x in esc)a.push(esc[x]);
+      else if(/[0-7]/.test(x)){let o=x;while(o.length<3&&i<s.length&&/[0-7]/.test(s[i]))o+=s[i++];a.push(parseInt(o,8)&255)}
+      else if(x==="\r"){if(s[i]==="\n")i++}
+      else if(x!=="\n")a.push(x.charCodeAt(0)&255);
+     }else if(x==="("){depth++;a.push(40)}
+     else if(x===")"){depth--;if(depth)a.push(41)}
+     else a.push(x.charCodeAt(0)&255);
+    }
+    return {type:"str",bytes:Uint8Array.from(a)};
+   }
+   if(c==="<"&&s[i]!=="<"){
+    const end=s.indexOf(">",i);if(end<0){i=s.length;return null}
+    const b=hexBytes(s.slice(i,end));i=end+1;return {type:"str",bytes:b};
+   }
+   if(c==="["){let a=[],v;while((v=next())!==null&&v!=="]")a.push(v);return {type:"array",items:a}}
+   if(c==="]")return "]";
+   if(c==="/"){let start=i;while(i<s.length&&!/[\s\[\]()<>\/%]/.test(s[i]))i++;
+    return {type:"name",value:s.slice(start,i).replace(/#([\da-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)))}}
+   if(c==="<"||c===">"){if(s[i]===c)i++;return c+c}
+   let start=i-1;while(i<s.length&&!/[\s\[\]()<>\/%]/.test(s[i]))i++;
+   const w=s.slice(start,i);return /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(w)?Number(w):w;
+  }
+  const out=[];let t;while((t=next())!==null)out.push(t);return out;
+ }
+ const win=new TextDecoder("windows-1252");
+ function decodeText(bytes,font){
+  if(font?.cmap?.map.size){
+   const {map,widths}=font.cmap;let out="";
+   for(let i=0;i<bytes.length;){
+    let found=false;
+    for(const n of widths){
+     if(i+n>bytes.length)continue;
+     const key=[...bytes.subarray(i,i+n)].map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+     if(map.has(key)){out+=map.get(key);i+=n;found=true;break}
+    }
+    if(!found){out+=win.decode(bytes.subarray(i,i+1));i++}
+   }
+   return out;
+  }
+  if(font?.identity){let out="";for(let i=0;i+1<bytes.length;i+=2)out+=String.fromCharCode(bytes[i]*256+bytes[i+1]);return out}
+  return win.decode(bytes);
+ }
+ function contentItems(s,fonts){
+  const toks=tokenize(s),items=[];let args=[],font=null,size=10,x=0,y=0,lx=0,ly=0,leading=12;
+  function show(t){if(t?.type!=="str")return;const text=decodeText(t.bytes,font);
+   if(text.trim())items.push({x,y,text});
+   x+=text.length*size*0.48;
+  }
+  for(const t of toks){
+   if(typeof t!=="string"){args.push(t);continue}
+   const a=args;args=[];
+   if(t==="BT"){x=y=lx=ly=0}
+   else if(t==="Tf"){font=fonts[a[0]?.value];size=Number(a[1])||10}
+   else if(t==="Tm"&&a.length>=6){x=lx=Number(a[4]);y=ly=Number(a[5])}
+   else if((t==="Td"||t==="TD")&&a.length>=2){lx+=Number(a[0]);ly+=Number(a[1]);x=lx;y=ly;if(t==="TD")leading=-Number(a[1])}
+   else if(t==="TL")leading=Number(a[0])||12;
+   else if(t==="T*"){ly-=leading;x=lx;y=ly}
+   else if(t==="Tj")show(a[0]);
+   else if(t==="TJ"&&a[0]?.type==="array"){
+    let text="";for(const v of a[0].items){if(v?.type==="str")text+=decodeText(v.bytes,font);else if(typeof v==="number"&&v < -120)text+=" "}
+    if(text.trim())items.push({x,y,text});x+=text.length*size*0.48;
+   }else if(t==="'"||t==='"'){ly-=leading;x=lx;y=ly;show(a.at(-1))}
+  }
+  return items;
+ }
+ async function extract(buffer){
+  const bytes=new Uint8Array(buffer);
+  if(bytes.length>40*1024*1024)throw Error("PDF mayor de 40 MB.");
+  const s=bytesToString(bytes);
+  if(!s.startsWith("%PDF-"))throw Error("El archivo no es un PDF.");
+  if(/\/Encrypt\s+\d+\s+\d+\s+R/.test(s))throw Error("PDF cifrado. Guarda una copia sin contraseña.");
+  const map=new Map();objectsFrom(s,map);
+  for(const obj of [...map.values()]){
+   if(/\/Type\s*\/ObjStm\b/.test(obj.body)){
+    const data=bytesToString(await decode(obj)),first=Number(obj.body.match(/\/First\s+(\d+)/)?.[1]),n=Number(obj.body.match(/\/N\s+(\d+)/)?.[1]);
+    const nums=data.slice(0,first).trim().split(/\s+/).map(Number);
+    if(!first||n>100000)continue;
+    for(let i=0;i<n;i++){const start=first+nums[2*i+1],end=i+1<n?first+nums[2*i+3]:data.length;
+     map.set(nums[2*i],{body:data.slice(start,end),stream:null})}
+   }
+  }
+  const pages=[...map.values()].filter(o=>/\/Type\s*\/Page\b/.test(o.body));
+  if(!pages.length)throw Error("No se encontraron páginas PDF compatibles.");
+  const all=[];
+  for(const page of pages){
+   let resources=entry(page.body,"Resources",map),parent=page,seen=new Set();
+   while(!resources&&parent){const p=parent.body.match(/\/Parent\s+(\d+)\s+\d+\s+R/);if(!p||seen.has(p[1]))break;
+    seen.add(p[1]);parent=map.get(Number(p[1]));resources=parent?entry(parent.body,"Resources",map):""}
+   const fd=entry(resources,"Font",map),fonts={};
+   for(const m of fd.matchAll(/\/([\w.+-]+)\s+(\d+)\s+\d+\s+R/g)){
+    const obj=map.get(Number(m[2]));if(!obj)continue;
+    const u=obj.body.match(/\/ToUnicode\s+(\d+)\s+\d+\s+R/);
+    fonts[m[1]]={identity:/\/Identity-H\b/.test(obj.body),cmap:u?cmap(bytesToString(await decode(map.get(Number(u[1]))))):null};
+   }
+   const cm=page.body.match(/\/Contents\s*(\[[^\]]*\]|\d+\s+\d+\s+R)/);
+   if(!cm)continue;
+   const refs=[...cm[1].matchAll(/(\d+)\s+\d+\s+R/g)].map(m=>Number(m[1]));
+   let content="";for(const id of refs)content+=bytesToString(await decode(map.get(id)))+"\n";
+   const items=contentItems(content,fonts).sort((a,b)=>b.y-a.y||a.x-b.x),lines=[];
+   for(const item of items){let line=lines.at(-1);if(!line||Math.abs(line.y-item.y)>3){line={y:item.y,items:[]};lines.push(line)}line.items.push(item)}
+   all.push(...lines.map(l=>l.items.sort((a,b)=>a.x-b.x).map(v=>v.text.trim()).join(" ")));
+  }
+  return all;
+ }
+ function date(s){
+  if(/^\d{4}-/.test(s)){if(!valid(s))throw Error("Fecha inválida: "+s);return s}
+  const [a,b,y]=s.split(/[/-]/).map(Number),month=a>12?b:a,day=a>12?a:b;
+  const iso=y+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+  if(!valid(iso))throw Error("Fecha inválida: "+s);return iso;
+ }
+ function valid(s){const d=new Date(s+"T12:00:00Z");return !isNaN(d)&&d.toISOString().slice(0,10)===s}
+ async function read(file){
+  const lines=await extract(await file.arrayBuffer()),text=lines.join("\n");
+  const ti=lines.findIndex(l=>/pron[oó]stico diario/i.test(l));
+  if(ti<0)throw Error("No se encontró el título Pronóstico Diario. Puede ser un PDF escaneado o de otro formato.");
+  const project=lines.slice(0,ti).reverse().find(l=>/^[A-ZÁÉÍÓÚÑ0-9][A-ZÁÉÍÓÚÑ0-9 _./-]{1,80}$/.test(l.trim()))?.trim();
+  if(!project)throw Error("No se identificó el nombre del proyecto.");
+  const dr="(?:\\d{1,2}[/-]\\d{1,2}[/-]\\d{4}|\\d{4}-\\d{2}-\\d{2})";
+  const im=text.match(new RegExp("Fecha\\s+de\\s+Emisi[oó]n\\s*:\\s*("+dr+")","i"));
+  if(!im)throw Error("No se identificó la fecha de emisión.");
+  const issue=date(im[1]),version=text.match(/Versi[oó]n\s*:\s*([\w.]+)/i)?.[1]||"";
+  const num="(-?\\d+(?:[.,]\\d+)?)";
+  const hourlyRe=new RegExp("^\\s*(\\d{1,2}):([0-5]\\d)\\s+("+dr+")\\s+"+[num,num,num,num,num].join("\\s+")+"(.*)$","i");
+  const hours=[];
+  const re=new RegExp("^\\s*D[íi]a\\s*(\\d+)\\s+("+dr+")\\s+"+[num,num,num,num,num].join("\\s+")+"(.*)$","i");
+  const rows=[],warnings=[];
+  for(const l of lines){
+   const h=l.match(hourlyRe);
+   if(h){
+    const hour=Number(h[1]),minute=Number(h[2]);
+    const [instability,wind,cloud,temp,rain]=h.slice(4,9).map(v=>Number(v.replace(",",".")));
+    if(hour>23||cloud<0||cloud>100||rain<0){warnings.push("Registro horario fuera de rango: "+l.slice(0,65));continue}
+    hours.push({date:date(h[3]),time:String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0"),instability,wind,cloud,temp,rain});
+    continue;
+   }
+   const m=l.match(re);
+   if(!m){if(/^D[íi]a\s*\d+/i.test(l))warnings.push("Fila sin reconocer: "+l.slice(0,65));continue}
+   const vals=m.slice(3,8).map(v=>Number(v.replace(",","."))),[instability,wind,cloud,temp,rain]=vals;
+   if(cloud<0||cloud>100||rain<0){warnings.push("Valores fuera de rango: "+m[1]);continue}
+   let start=null,end=null;
+   const w=m[8].match(/(\d{1,2})\s*[-–]\s*(\d{1,2})\s*(AM|PM)/i);
+   if(w&&+w[1]>=1&&+w[1]<=12&&+w[2]>=1&&+w[2]<=12){
+    const offset=w[3].toUpperCase()==="PM"?12:0;start=(+w[1])%12+offset;end=(+w[2])%12+offset;
+    if(end<=start){start=end=null}
+   }
+   rows.push({date:date(m[2]),day:+m[1],instability,wind,cloud,temp,rain,start,end});
+  }
+  if(!rows.length&&!hours.length)throw Error("No se encontraron filas horarias ni filas Día N con el formato esperado.");
+  return {project,issue,version,file:file.name,rows,hours,warnings};
+ }
+ return {read,extract};
+})();
+
+
+const referenceReports=(()=>{
+ const make=(project,values)=>({example:true,project,issue:"2026-12-16",version:"01",file:"Pronostico_"+project+"_20261216.pdf",rows:[],hours:values.map(([cloud,temp,rain],i)=>({
+  date:i<14?"2026-12-16":"2026-12-17",time:String((i+10)%24).padStart(2,"0")+":00",cloud,temp,rain
+ }))});
+ return [
+ make("SIHUAS",[[33,23.8,0],[34,26.4,0],[36,28.1,0],[36,28.7,0],[66,27.9,0],[69,26.5,0],[75,24.8,0],[70,22.8,0],[68,20.7,0],[70,19.3,0],[70,18.1,0],[66,17.1,0],[70,16.2,0],[63,15.5,0],[72,14.8,0],[70,14.3,0],[71,13.8,0],[68,13.4,0],[73,13,0],[74,12.7,0],[74,13.3,0],[73,15,0],[72,17.6,0],[66,20.7,0],[72,23.8,0]]),
+ make("POMABAMBA",[[52,21.7,0],[33,24.2,0],[26,26.3,0],[46,27.6,0],[65,28.1,0],[80,27,0.3],[85,25.2,0.5],[80,22.9,0.4],[69,20.4,0],[71,19,0],[70,17.9,0],[59,16.9,0],[63,16,0],[62,15.3,0],[64,14.7,0],[73,14.1,0],[76,13.6,0],[78,13.2,0],[80,12.9,0],[78,12.6,0],[73,13.1,0],[68,14.4,0],[64,16.5,0],[69,19,0],[68,21.7,0]])
+ ];
+})();
+
+const $=id=>document.getElementById(id),fmt=(n,d=1)=>Number(n).toLocaleString("es-PE",{maximumFractionDigits:d});
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
+const validDate=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+"T12:00:00Z"))&&new Date(s+"T12:00:00Z").toISOString().slice(0,10)===s;
+const finite=n=>typeof n==="number"&&Number.isFinite(n);
+const labelDate=s=>new Intl.DateTimeFormat("es-PE",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).format(new Date(s+"T12:00:00Z"));
+const shortDate=s=>s.slice(8,10)+"/"+s.slice(5,7);
+const today=()=>new Date(Date.now()-5*3600000).toISOString().slice(0,10);
+const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{message("El navegador no pudo guardar los datos. Exporta un respaldo.");return false}};
+const STORE="barrick_lluvias_pdf_v3",LIMIT="barrick_lluvias_umbrales_v3";
+function valid(v){
+ const row=x=>x&&validDate(x.date)&&finite(x.rain)&&x.rain>=0&&finite(x.temp)&&finite(x.cloud)&&x.cloud>=0&&x.cloud<=100;
+ return Array.isArray(v)&&v.length<10000&&v.every(r=>r&&typeof r.project==="string"&&typeof r.file==="string"&&validDate(r.issue)&&((r.rows||[]).length||(r.hours||[]).length)&&Array.isArray(r.rows||[])&&Array.isArray(r.hours||[])&&(r.rows||[]).every(row)&&(r.hours||[]).every(h=>row(h)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(h.time)));
+}
+let reports=[];
+let limits=load(LIMIT,{moderate:5,heavy:10});
+if(!finite(limits?.moderate)||!finite(limits?.heavy)||limits.moderate<=0||limits.heavy<=limits.moderate)limits={moderate:5,heavy:10};
+let active=reports.some(r=>r.project==="POMABAMBA")?"POMABAMBA":reports[0]?.project||"",selected="",directory=null,busy=false,notes=[],tab="plan";
+function message(s){$("message").textContent=s}
+function ordered(project){
+ return reports.filter(r=>r.project===project).sort((a,b)=>a.issue.localeCompare(b.issue)||String(a.version||"").localeCompare(String(b.version||""),undefined,{numeric:true})||a.file.localeCompare(b.file));
+}
+function projectData(project){
+ const daily=new Map(),hourly=new Map();
+ for(const r of ordered(project)){
+  for(const d of r.rows||[])daily.set(d.date,{...d,issue:r.issue,file:r.file,example:r.example});
+  for(const h of r.hours||[])hourly.set(h.date+" "+h.time,{...h,issue:r.issue,file:r.file,example:r.example});
+ }
+ const grouped=new Map();
+ for(const h of hourly.values()){if(!grouped.has(h.date))grouped.set(h.date,[]);grouped.get(h.date).push(h)}
+ for(const [date,hours] of grouped){
+  hours.sort((a,b)=>a.time.localeCompare(b.time));
+  const last=[...hours].sort((a,b)=>a.issue.localeCompare(b.issue)).at(-1);
+  if(daily.has(date)&&daily.get(date).issue>last.issue)continue;
+  const avg=k=>{const vals=hours.map(h=>h[k]).filter(finite);return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null};
+  daily.set(date,{date,hours,wet:hours.filter(h=>h.rain>0),rain:hours.reduce((a,h)=>a+h.rain,0),temp:avg("temp"),cloud:avg("cloud"),wind:avg("wind"),issue:last.issue,file:last.file,example:hours.some(h=>h.example)});
+ }
+ return daily;
+}
+function category(rain){
+ if(!finite(rain))return ["missing","Sin dato"];
+ if(rain===0)return ["dry","Sin lluvia"];
+ if(rain<limits.moderate)return ["light","Lluvia baja"];
+ if(rain<limits.heavy)return ["moderate","Lluvia moderada"];
+ return ["heavy","Lluvia fuerte*"];
+}
+function badge(rain,partial=false){
+ const [cls,label]=category(rain);return el("span",label+(partial?" · parcial":""),"badge "+cls);
+}
+function partial(d){return !!d?.hours&&d.hours.length<24}
+function periodDates(){
+ const a=$("from").value,b=$("to").value;if(!validDate(a)||!validDate(b)||a>b)return [];
+ const result=[];let t=Date.parse(a+"T12:00:00Z"),end=Date.parse(b+"T12:00:00Z");
+ while(t<=end&&result.length<366){result.push(new Date(t).toISOString().slice(0,10));t+=86400000}
+ return result;
+}
+function allDates(){
+ return [...new Set(reports.flatMap(r=>[...(r.rows||[]).map(x=>x.date),...(r.hours||[]).map(x=>x.date)]))].sort();
+}
+function listProjects(){
+ const names=[...new Set(reports.map(r=>r.project))].sort();
+ $("projects").replaceChildren(...names.map(n=>{const o=el("option",n);o.value=n;return o}));
+ if(!names.includes(active))active=names[0]||"";$("projects").value=active;
+}
+function setPeriod(){
+ const dates=allDates();if(!dates.length){$("from").value="";$("to").value="";return}
+ const upcoming=dates.filter(d=>d>=today());
+ $("from").value=reports.every(r=>r.example)?dates[0]:(upcoming[0]||dates[0]);$("to").value=dates.at(-1);
+}
+function legend(){
+ const entries=[["dry","Sin lluvia · 0 mm"],["light","Baja · >0 a <"+fmt(limits.moderate)+" mm"],["moderate","Moderada · "+fmt(limits.moderate)+" a <"+fmt(limits.heavy)+" mm"],["heavy","Fuerte* · ≥"+fmt(limits.heavy)+" mm"],["missing","Sin dato"]];
+ $("legend").replaceChildren(...entries.map(([c,t])=>{const k=el("span",undefined,"key");k.append(el("i",undefined,"swatch "+c),el("span",t));return k}));
+ $("strongLabel").textContent="Desde "+fmt(limits.heavy)+" mm/día";
+}
+function rainHours(d){
+ if(!d)return "—";
+ if(d.wet)return d.wet.length?d.wet.map(h=>h.time).join(", "):"Sin lluvia en los registros";
+ if(d.start!=null&&d.end!=null&&d.rain>0)return String(d.start).padStart(2,"0")+":00–"+String(d.end).padStart(2,"0")+":00";
+ return d.rain>0?"Sin horario":"—";
+}
+function openDay(project,date){
+ active=project;selected=date;listProjects();render();showTab("hour");
+}
+function showTab(t){
+ tab=t;$("planView").hidden=t!=="plan";$("hourView").hidden=t!=="hour";
+ $("planTab").classList.toggle("active",t==="plan");$("hourTab").classList.toggle("active",t==="hour");
+ $("planTab").setAttribute("aria-selected",String(t==="plan"));$("hourTab").setAttribute("aria-selected",String(t==="hour"));
+ if(t==="hour")renderHours();
+}
+function renderChart(dates,map){
+ const chart=$("chart");chart.replaceChildren();
+ const max=Math.max(limits.heavy,1,...dates.map(d=>map.get(d)?.rain??0));
+ chart.style.setProperty("--m",limits.moderate/max*130+"px");chart.style.setProperty("--h",limits.heavy/max*130+"px");
+ const axis=el("div",undefined,"axis");for(let i=4;i>=0;i--)axis.append(el("span",fmt(max*i/4)));chart.append(axis);
+ for(const date of dates){
+  const d=map.get(date),rain=d?.rain??null,[cls,label]=category(rain),b=el("button",undefined,"barbtn"+(date===selected?" selected":""));
+  b.title=labelDate(date)+" · "+(rain===null?"Sin dato":fmt(rain)+" mm · "+label)+(partial(d)?" · parcial":"");
+  b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",String(date===selected));
+  const track=el("span",undefined,"bartrack"),bar=el("span",undefined,"bar "+cls+(partial(d)?" partial":""));
+  bar.style.height=rain===null?"8px":Math.max(2,rain/max*130)+"px";track.append(bar);
+  b.append(el("span",rain===null?"—":fmt(rain),"barvalue"),track,el("span",shortDate(date),"barlabel"),el("span",partial(d)?"Parcial":label,"barstatus"));
+  b.onclick=()=>{selected=date;render()};chart.append(b);
+ }
+ if(!dates.length)chart.append(el("div","Selecciona un periodo válido.","note"));
+}
+function renderSummary(dates,map){
+ const rows=dates.map(date=>({date,d:map.get(date)})),known=rows.filter(x=>finite(x.d?.rain));
+ const strong=known.filter(x=>x.d.rain>=limits.heavy),wet=known.filter(x=>x.d.rain>0),partials=known.filter(x=>partial(x.d));
+ const peak=[...known].sort((a,b)=>b.d.rain-a.d.rain)[0];
+ $("total").textContent=known.length?fmt(known.reduce((a,x)=>a+x.d.rain,0))+" mm":"—";
+ $("wet").textContent=known.length?wet.length+" / "+known.length:"—";
+ $("strong").textContent=known.length?String(strong.length):"—";
+ $("peak").textContent=peak?fmt(peak.d.rain)+" mm":"—";$("peakDate").textContent=peak?labelDate(peak.date):"Sin datos";
+ $("count").textContent=dates.length+" días en el periodo";
+ let msg=!known.length?"No hay datos de precipitación para esta área y periodo.":
+ strong.length?"Para "+active+", los días con acumulados fuertes son "+strong.map(x=>labelDate(x.date)+" ("+fmt(x.d.rain)+" mm)").join("; ")+". Conviene revisar las rutas y coordinar los desplazamientos con el equipo de campo.":
+ wet.length?"Para "+active+", se prevé lluvia en "+wet.length+" día(s) con datos. El mayor acumulado disponible es "+fmt(peak.d.rain)+" mm el "+labelDate(peak.date)+". Revisa el detalle horario antes de programar viajes.":
+ "Para "+active+", no se registra lluvia en los intervalos disponibles. Verifica la cobertura y las condiciones de ruta antes del desplazamiento.";
+ if(partials.length)msg+=" Hay "+partials.length+" día(s) con cobertura parcial; sus acumulados pueden aumentar al disponer de las horas faltantes.";
+ if(known.length<dates.length)msg+=" Faltan datos para "+(dates.length-known.length)+" día(s).";
+ if(selected&&map.has(selected)){const d=map.get(selected);msg+=" Día seleccionado: "+labelDate(selected)+" · "+fmt(d.rain)+" mm."}
+ $("summary").textContent=msg;
+}
+function renderInsights(dates,map){
+ const set=(id,v,n)=>{$(id).textContent=v;$(id+"Note").textContent=n};
+ const known=dates.map(date=>({date,d:map.get(date)})).filter(x=>finite(x.d?.rain));
+ const hours=known.flatMap(x=>x.d.hours||[]);
+ const covered=known.reduce((a,x)=>a+(x.d.hours?x.d.hours.length:24),0),pct=dates.length?Math.floor(covered/(dates.length*24)*100):0;
+ const max=Math.max(0,...known.map(x=>x.d.rain));
+ const [tone,title,text]=!known.length?["grey","Sin datos para este periodo","Carga los PDF vigentes o cambia las fechas."]
+  :max>=limits.heavy?["red","Lluvia fuerte prevista","Revisa rutas y reprograma o coordina los traslados de los días en rojo."]
+  :max>=limits.moderate?["yellow","Precaución: lluvia moderada","Confirma el estado de las rutas y prefiere las horas secas."]
+  :max>0?["green","Lluvia baja prevista","Planifica revisando el horario de lluvia."]
+  :pct<100?["grey","Sin lluvia en los datos disponibles","La cobertura es incompleta: no des por secas las horas sin dato."]
+  :["green","Sin lluvia prevista","Verifica los avisos oficiales antes de salir."];
+ $("status").style.setProperty("--tone","var(--"+tone+")");
+ $("statusTitle").textContent=title;$("statusText").textContent=active+". "+text;
+
+ const first=known.find(x=>x.d.rain>0);
+ const start=first?.d.wet?.[0]?.time||(first?.d.start!=null?String(first.d.start).padStart(2,"0")+":00":"sin horario");
+ set("next",first?shortDate(first.date):"—",first?"Desde "+start+" · "+fmt(first.d.rain)+" mm en el día":"Sin lluvia en los datos del periodo");
+
+ const peak=known.flatMap(x=>(x.d.hours||[]).map(h=>({...h,date:x.date}))).sort((a,b)=>b.rain-a.rain)[0];
+ set("hourMax",peak?fmt(peak.rain)+" mm/h":"—",!peak?"Sin detalle horario":peak.rain>0?shortDate(peak.date)+" a las "+peak.time:"Sin lluvia en las horas disponibles");
+ set("coverage",pct+" %",hours.length?"Horas con información del periodo":"Según resúmenes diarios");
+
+ const d=map.get(selected),byHour=new Map((d?.hours||[]).map(h=>[Number(h.time.slice(0,2)),h]));
+ let run=0,best=0,end=0;
+ $("strip").replaceChildren(...Array.from({length:24},(_,i)=>{
+  const h=byHour.get(i),c=el("i",undefined,!h?"none":h.rain>0?"wet":"");
+  run=h&&h.rain===0?run+1:0;if(run>best){best=run;end=i+1}
+  c.title=String(i).padStart(2,"0")+":00 · "+(h?fmt(h.rain)+" mm":"Sin dato");return c;
+ }));
+ const hh=n=>String(n).padStart(2,"0")+":00";
+ $("strip").setAttribute("role","img");
+ $("strip").setAttribute("aria-label",[...$("strip").children].map(c=>c.title).join(", "));
+ $("stripTitle").textContent=selected?"Hora por hora: "+labelDate(selected):"Hora por hora";
+ set("window",best?best+" h":"—",best?hh(end-best)+" a "+hh(end)+" · día seleccionado":d?.hours?"No hay horas secas registradas":"Sin detalle horario");
+}
+function renderTable(dates,map){
+ const body=$("days");body.replaceChildren();
+ for(const date of dates){
+  const d=map.get(date),tr=el("tr");tr.append(el("td",labelDate(date)+" "+date.slice(0,4)));
+  const c=el("td");c.append(badge(d?.rain,partial(d)));tr.append(c,el("td",d?fmt(d.rain)+" mm":"—","mm"),el("td",rainHours(d)),el("td",!d?"Sin dato":d.hours?d.hours.length+" / 24 h":"Diario PDF"));
+  const cell=el("td"),b=el("button","Ver detalle");b.onclick=()=>openDay(active,date);cell.append(b);tr.append(cell);body.append(tr);
+ }
+}
+function renderMatrix(dates){
+ const table=$("matrix"),names=[...new Set(reports.map(r=>r.project))].sort(),shown=dates.slice(0,21);
+ table.replaceChildren();const head=el("thead"),hr=el("tr");hr.append(el("th","Área"));shown.forEach(d=>hr.append(el("th",shortDate(d))));head.append(hr);table.append(head);
+ const body=el("tbody");
+ for(const name of names){
+  const data=projectData(name),tr=el("tr");tr.append(el("td",name));
+  for(const date of shown){
+   const d=data.get(date),cell=el("td"),b=el("button",d?fmt(d.rain):"—","badge "+category(d?.rain)[0]+(partial(d)?" partial":""));
+   b.title=name+" · "+labelDate(date)+(d?" · "+fmt(d.rain)+" mm":" · Sin dato");b.setAttribute("aria-label",b.title);
+   b.onclick=()=>{if(d)openDay(name,date)};if(!d)b.disabled=true;cell.append(b);tr.append(cell);
+  }
+  body.append(tr);
+ }
+ table.append(body);$("matrixNote").textContent="Valores en mm/día. "+(dates.length>21?"Se muestran los primeros 21 días del periodo. ":"")+"La trama indica datos horarios parciales.";
+}
+function renderHours(){
+ const d=projectData(active).get($("daySelect").value),root=$("hourGrid"),cards=$("otherCards");root.replaceChildren();cards.replaceChildren();
+ if(!d){root.append(el("div","Sin datos para la fecha seleccionada.","note"));return}
+ if(d.hours){
+  const grid=el("div",undefined,"detailgrid");
+  for(const [name,test] of [["Mañana",h=>h>=6&&h<12],["Tarde",h=>h>=12&&h<18],["Noche",h=>h<6||h>=18]]){
+   const col=el("div",undefined,"shift");col.append(el("h3",name));
+   const list=d.hours.filter(h=>test(Number(h.time.slice(0,2))));
+   if(!list.length)col.append(el("p","Sin registros","muted"));
+   for(const h of list){const line=el("div",undefined,"hourline");line.append(el("b",h.time),el("span",fmt(h.rain)+" mm",h.rain>0?"mm":""),el("span",fmt(h.temp)+" °C"),el("span",fmt(h.cloud,0)+"% nube"));col.append(line)}
+   grid.append(col);
+  }
+  root.append(grid);
+ }else root.append(el("div","Este PDF contiene un resumen diario. Horario de lluvia: "+rainHours(d)+".","note"));
+ for(const [name,value,unit] of [["Temperatura media",d.temp,"°C"],["Nubosidad media",d.cloud,"%"],["Viento medio",d.wind,"m/s"],["Máximo horario",d.hours?.length?Math.max(...d.hours.map(h=>h.rain)):null,"mm"]]){
+  if(!finite(value))continue;
+  const card=el("div",undefined,"card");card.append(el("div",name,"muted"),el("strong",fmt(value)+" "+unit));cards.append(card);
+ }
+}
+function sources(){
+ const root=$("sources");root.replaceChildren();
+ for(const r of reports)root.append(el("div",r.project+" · Emisión "+r.issue+" · "+r.file+(r.example?" · Referencia":""),"sourceitem"));
+ notes.forEach(n=>root.append(el("div","⚠ "+n,"sourceitem")));
+}
+function render(){
+ legend();const dates=periodDates(),map=projectData(active);
+ if(!dates.includes(selected))selected=[...dates].filter(x=>map.has(x)).sort((a,b)=>(map.get(b).rain||0)-(map.get(a).rain||0))[0]||dates[0]||"";
+ if(!reports.some(r=>r.example))$("sampleNote").hidden=true;
+ const latest=ordered(active).at(-1);$("stamp").textContent=active+" · "+(latest?"Última emisión disponible "+latest.issue:"Sin informes")+" · Fuente PDF";
+ renderChart(dates,map);renderSummary(dates,map);renderInsights(dates,map);renderTable(dates,map);renderMatrix(dates);
+ $("daySelect").replaceChildren(...dates.map(d=>{const o=el("option",labelDate(d)+" "+d.slice(0,4));o.value=d;return o}));$("daySelect").value=selected;renderHours();sources();
+}
+function merge(r,source){
+ r.source=source;
+ reports=reports.filter(x=>!x.example&&x.source!==source&&!(x.file===r.file&&x.project===r.project&&x.issue===r.issue));
+ reports.push(r);
+}
+async function importFiles(files){
+ if(busy)return;busy=true;notes=[];let count=0;
+ try{
+  for(const f of files){
+   try{const r=await ForecastPDF.read(f);merge(r,"archivo:"+f.name);count++;notes.push(...(r.warnings||[]).map(w=>f.name+": "+w))}
+   catch(e){notes.push(f.name+": "+e.message)}
+  }
+  if(count){save(STORE,reports);active=reports.some(r=>r.project===active)?active:reports[0]?.project||"";selected="";listProjects();setPeriod();render();autoEmail()}
+  sources();message("PDF incorporados: "+count+"."+(notes.length?" Revisa las observaciones en Fuentes PDF.":""));
+ }finally{busy=false}
+}
+async function syncFolder(){
+ if(!directory||busy)return;busy=true;notes=[];let count=0;const found=new Set();
+ try{
+  async function walk(dir,prefix){
+   for await(const [name,h] of dir.entries()){
+    const path=prefix+name;
+    if(h.kind==="directory")await walk(h,path+"/");
+    else if(name.toLowerCase().endsWith(".pdf")){
+     const source="carpeta:"+directory.name+"/"+path;found.add(source);
+     try{
+      const f=await h.getFile(),stamp=f.size+":"+f.lastModified;
+      if(reports.some(r=>r.source===source&&r.stamp===stamp))continue;
+      const r=await ForecastPDF.read(f);r.stamp=stamp;merge(r,source);count++;notes.push(...(r.warnings||[]).map(w=>name+": "+w));
+     }catch(e){notes.push(name+": "+e.message)}
+    }
+   }
+  }
+  await walk(directory,"");const before=reports.length,prefix="carpeta:"+directory.name+"/";
+  reports=reports.filter(r=>!r.source?.startsWith(prefix)||found.has(r.source));
+  if(count||before!==reports.length){save(STORE,reports);listProjects();setPeriod();render();if(count)autoEmail()}
+  sources();$("folderStatus").textContent="Carpeta conectada · "+directory.name+" · "+new Date().toLocaleTimeString("es-PE");
+ }catch(e){notes.push(e.message);sources();$("folderStatus").textContent="No se pudo revisar la carpeta."}
+ finally{busy=false}
+}
+function download(name,body,type){
+ const url=URL.createObjectURL(new Blob([body],{type})),a=el("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$("projects").onchange=()=>{active=$("projects").value;selected="";render()};
+$("from").onchange=$("to").onchange=()=>{selected="";render()};
+$("all").onclick=()=>{const a=allDates();if(a.length){$("from").value=a[0];$("to").value=a.at(-1);render()}};
+$("planTab").onclick=()=>showTab("plan");$("hourTab").onclick=()=>showTab("hour");
+$("daySelect").onchange=()=>{selected=$("daySelect").value;render()};
+$("upload").onclick=()=>$("files").click();$("files").onchange=async()=>{await importFiles([...$("files").files]);$("files").value=""};
+$("print").onclick=()=>window.print();
+$("thresholds").onclick=()=>{$("moderate").value=limits.moderate;$("heavy").value=limits.heavy;$("thresholdDialog").showModal()};
+$("cancel").onclick=()=>$("thresholdDialog").close();
+$("thresholdForm").onsubmit=e=>{
+ e.preventDefault();const moderate=Number($("moderate").value),heavy=Number($("heavy").value);
+ if(!finite(moderate)||!finite(heavy)||moderate<=0||heavy<=moderate){alert("El umbral fuerte debe superar al moderado.");return}
+ limits={moderate,heavy};save(LIMIT,limits);$("thresholdDialog").close();render();
+};
+$("connect").onclick=async()=>{
+ if(!window.showDirectoryPicker){message("El navegador no permite conectar carpetas. Usa Cargar PDF en Edge o Chrome.");return}
+ try{directory=await window.showDirectoryPicker({mode:"read"});await syncFolder()}catch(e){if(e.name!=="AbortError")message(e.message)}
+};
+$("sync").onclick=()=>directory?syncFolder():message("Conecta una carpeta primero.");
+$("backup").onclick=()=>download("Respaldo_lluvias.json",JSON.stringify(reports,null,2),"application/json");
+$("restore").onclick=()=>$("jsonfile").click();
+$("jsonfile").onchange=async()=>{
+ try{const f=$("jsonfile").files[0];if(!f)return;const v=JSON.parse(await f.text());if(!valid(v)||!v.length)throw Error("Respaldo inválido.");
+ if(!confirm("¿Reemplazar los datos actuales con este respaldo?"))return;
+ reports=v;save(STORE,reports);listProjects();setPeriod();render();message("Respaldo restaurado.");
+ }catch(e){message(e.message)}finally{$("jsonfile").value=""}
+};
+const drop=$("dropzone");
+for(const ev of ["dragover","drop"])drop.addEventListener(ev,e=>{e.preventDefault();drop.style.background=ev==="dragover"?"#e5eff4":""});
+drop.addEventListener("dragleave",()=>drop.style.background="");
+drop.addEventListener("drop",async e=>{const fs=[...e.dataTransfer.files].filter(f=>f.name.toLowerCase().endsWith(".pdf"));if(fs.length)await importFiles(fs)});
+$("csv").onclick=()=>{
+ const map=projectData(active),esc=x=>'"'+String(x??"").replaceAll('"','""')+'"';
+ const lines=[["Área","Fecha","Precipitación (mm)","Clasificación","Cobertura","Emisión","Archivo"],...periodDates().map(date=>{const d=map.get(date);return [active,date,d?.rain,category(d?.rain)[1],d?.hours?d.hours.length+"/24 h":d?"Diario PDF":"Sin dato",d?.issue,d?.file]})];
+ download("Lluvias_"+active.replace(/[^\w-]/g,"_")+".csv","\ufeff"+lines.map(r=>r.map(esc).join(";")).join("\r\n"),"text/csv;charset=utf-8");
+};
+function wetRanges(hours){
+ const hs=[...new Set(hours.filter(h=>h.rain>0).map(h=>Number(h.time.slice(0,2))))].sort((a,b)=>a-b),out=[];
+ for(const h of hs){const last=out.at(-1);if(last&&h===last[1]+1)last[1]=h;else out.push([h,h])}
+ const hh=n=>String(n).padStart(2,"0")+":00";
+ return out.map(([a,b])=>"de "+hh(a)+" a "+hh(b+1));
+}
+function emailDayLine(date,d){
+ const [,label]=category(d.rain);let when="";
+ if(d.hours){const r=wetRanges(d.hours);if(r.length)when=", "+r.join(" y ")}
+ else if(d.start!=null&&d.end!=null)when=", "+rainHours(d);
+ return "   - "+labelDate(date)+": "+label.replace("*","")+" ("+fmt(d.rain)+" mm"+when+")"+(partial(d)?" · cobertura parcial":"");
+}
+function buildEmail(){
+ const dates=periodDates();if(!dates.length)return null;
+ const names=[...new Set(reports.map(r=>r.project))].sort(),blocks=[],heavy=[],moderate=[],wetAreas=[];
+ for(const name of names){
+  const data=projectData(name),known=dates.filter(x=>finite(data.get(x)?.rain)),wet=known.filter(x=>data.get(x).rain>0);
+  const total=known.reduce((a,x)=>a+data.get(x).rain,0),missing=dates.length-known.length,lines=["• "+name];
+  if(!known.length)lines.push("   Sin datos para el periodo.");
+  else if(!wet.length)lines.push("   Sin lluvia prevista en los datos disponibles.");
+  else{
+   lines.push("   Lluvia en "+wet.length+" de "+known.length+" día(s) con datos · total "+fmt(total)+" mm:");
+   for(const x of wet)lines.push(emailDayLine(x,data.get(x)));
+   wetAreas.push(name);
+   if(wet.some(x=>data.get(x).rain>=limits.heavy))heavy.push(name);
+   else if(wet.some(x=>data.get(x).rain>=limits.moderate))moderate.push(name);
+  }
+  if(known.length&&missing)lines.push("   Sin datos para "+missing+" día(s) del periodo.");
+  blocks.push(lines.join("\n"));
+ }
+ const list=a=>a.length>1?a.slice(0,-1).join(", ")+" y "+a.at(-1):a[0];
+ const recs=[];
+ if(heavy.length)recs.push("Reprogramar o coordinar con el equipo de campo los traslados a "+list(heavy)+" en los días con lluvia fuerte (desde "+fmt(limits.heavy)+" mm/día).");
+ if(moderate.length)recs.push("Precaución en "+list(moderate)+": confirmar el estado de las rutas y preferir las horas secas.");
+ if(wetAreas.length&&!heavy.length&&!moderate.length)recs.push("Programar los traslados fuera de los horarios con lluvia indicados.");
+ if(!wetAreas.length)recs.push("No se prevé lluvia en los datos disponibles. Verificar la cobertura antes de dar por seco un día sin datos.");
+ const period=dates.length===1?"para el "+labelDate(dates[0]):"del "+labelDate(dates[0])+" al "+labelDate(dates.at(-1));
+ const real=reports.filter(r=>!r.example),latest=real.map(r=>r.issue).sort().at(-1);
+ const sample=reports.some(r=>r.example);
+ const body=[
+  ...(sample?["[ATENCIÓN: datos de ejemplo. Carga los PDF vigentes antes de enviar este correo.]",""]:[]),
+  "Equipo:","",
+  "Les comparto el pronóstico de lluvias "+period+" para planificar los traslados.","",
+  blocks.join("\n\n"),"",
+  "Recomendación:",...recs.map(r=>"- "+r),"",
+  "Clasificación por acumulado diario: baja menos de "+fmt(limits.moderate)+" mm, moderada de "+fmt(limits.moderate)+" a menos de "+fmt(limits.heavy)+" mm, fuerte desde "+fmt(limits.heavy)+" mm. No equivale a una alerta oficial.",
+  "Fuente: informes PDF de pronóstico"+(latest?", última emisión "+latest:"")+".",
+  "Antes de salir, confirmen el estado de las rutas y los avisos oficiales de SENAMHI.","",
+  "Saludos,",""
+ ].join("\n");
+ return {subject:"Pronóstico de lluvias · "+period.replace(/^para el /,""),body};
+}
+function autoEmail(){
+ if(!reports.some(r=>!r.example))return;
+ const m=buildEmail();if(!m)return;
+ $("emailSubject").value=m.subject;$("emailBody").value=m.body;
+ if(!$("emailDialog").open)$("emailDialog").showModal();
+ $("emailNote").textContent="Correo generado automáticamente con los PDF nuevos. Revísalo y envíalo con Abrir en correo o Copiar mensaje.";
+}
+$("email").onclick=()=>{$("emailNote").textContent="";
+ const m=buildEmail();if(!m){message("Selecciona un periodo válido.");return}
+ $("emailSubject").value=m.subject;$("emailBody").value=m.body;$("emailDialog").showModal();
+};
+$("emailClose").onclick=()=>$("emailDialog").close();
+$("emailCopy").onclick=async()=>{
+ const t=$("emailBody").value;
+ try{await navigator.clipboard.writeText(t)}catch{$("emailBody").select();document.execCommand("copy")}
+ message("Mensaje copiado. Pégalo en tu correo.");
+};
+$("emailOpen").onclick=()=>{
+ const url="mailto:?subject="+encodeURIComponent($("emailSubject").value)+"&body="+encodeURIComponent($("emailBody").value.replace(/\r?\n/g,"\r\n"));
+ if(url.length>1900)message("El mensaje es largo y algunos programas de correo lo recortan. Si llega incompleto, usa Copiar mensaje y pégalo.");
+ location.href=url;
+};
+function desdeCSV(texto){
+ const [cab,...lineas]=texto.trim().split(/\r?\n/),h=cab.split(","),grupos=new Map();
+ for(const l of lineas){
+  const v=l.split(","),r=Object.fromEntries(h.map((k,i)=>[k,v[i]??""]));
+  if(!r.area||!validDate(r.fecha)||!validDate(r.emision))continue;
+  const k=r.area+"|"+r.emision+"|"+r.tipo;
+  if(!grupos.has(k))grupos.set(k,{project:r.area,issue:r.emision,version:"",file:"pronóstico "+r.tipo+" "+r.emision,source:"csv",rows:[],hours:[]});
+  const g=grupos.get(k),num=x=>x===""?null:Number(x);
+  const base={date:r.fecha,instability:num(r.inestabilidad),wind:num(r.viento),cloud:num(r.nubosidad),temp:num(r.temperatura),rain:num(r.lluvia)};
+  if(!finite(base.rain)||!finite(base.cloud)||!finite(base.temp))continue;
+  if(r.tipo==="horario"&&/^\d{2}:\d{2}$/.test(r.hora))g.hours.push({...base,time:r.hora});
+  else{const m=r.horario_lluvia.match(/^(\d{2}):00-(\d{2}):00$/);g.rows.push({...base,day:null,start:m?Number(m[1]):null,end:m?Number(m[2]):null})}
+ }
+ return [...grupos.values()];
+}
+let firma="";
+async function cargarDatos(primera){
+ try{
+  const resp=await fetch("datos/lluvias.csv?t="+Date.now(),{cache:"no-store"});
+  if(!resp.ok)throw Error("HTTP "+resp.status);
+  const texto=await resp.text();
+  if(texto===firma)return;firma=texto;
+  reports=desdeCSV(texto);
+  if(!reports.length)throw Error("El archivo de datos está vacío.");
+  $("sampleNote").hidden=true;
+  if(!reports.some(r=>r.project===active))active=reports.some(r=>r.project==="POMABAMBA")?"POMABAMBA":reports[0].project;
+  listProjects();if(primera||!periodDates().length)setPeriod();render();
+ }catch(e){
+  if(primera){reports=[...referenceReports];listProjects();setPeriod();render();
+   $("sampleNote").textContent="No se pudieron cargar los datos ("+e.message+"). Se muestran datos de ejemplo.";$("sampleNote").hidden=false}
+ }
+}
+cargarDatos(true).then(()=>showTab("plan"));
+setInterval(()=>{if(!document.hidden)cargarDatos(false)},10*60*1000);
+
+
+</script></body></html>
