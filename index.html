@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Planificación de lluvias | Barrick</title>
+<title>Pronóstico de precipitaciones – Exploraciones | Barrick</title>
 <style>
 :root{--blue:#00557E;--gold:#A39161;--ink:#132231;--muted:#55585a;--paper:#fff;--bg:#F6F7F6;--line:#d9dcde;--green:#51857A;--red:#C62325;--orange:#D4644B;--yellow:#ECB731;--grey:#6D6E71}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,Helvetica,sans-serif}button,input,select{font:inherit}
@@ -110,21 +110,23 @@ button,input,select{border-radius:9px}
 #emailDialog{max-width:min(760px,95vw);width:760px}#emailDialog .field{margin-top:10px}
 #emailDialog textarea{font:13px/1.5 Consolas,"Courier New",monospace;width:100%;min-height:330px;border:1px solid #bdc5c9;border-radius:9px;padding:10px 12px;resize:vertical;color:var(--ink)}
 #emailDialog .settings{justify-content:flex-end}#emailNote:empty{display:none}
+/* Ajustes de presentación */
+.heroinner{padding:12px 30px 13px}.hero h1{font-size:clamp(22px,3vw,32px);letter-spacing:-.6px;margin:0 0 3px}.hero p{font-size:14px}.hero .stamp{margin-top:6px}
+#hiddenParts{display:none!important}
 </style></head>
 <body>
-<div class="brandbar"><div class="brandinner"><img class="logo" alt="Barrick" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNjEuOTk3NTkiIGhlaWdodD0iNTYuMDE4NDQ4IiB2aWV3Qm94PSIwIDAgMzYxLjk5NzU5IDU2LjAxODQ0OCI+CiAgPHBhdGggc3R5bGU9ImZpbGw6I2EzOTE2MTtzdHJva2Utd2lkdGg6MC40NjY0MzE3MSIgZD0ibSAzNDYuNjk4Nyw1Ni4wMTg0NDggYyAzLjIxODMsLTEuMzA2MDA4IDExLjYxNDEsLTYuMTEwMjU1IDE1LjI5ODksLTcuMTgzMDQ4IC0zLjY4NDgsMCAtMS44NjU3LDAuMDQ2NjQgLTUuNTUwNSwwLjA0NjY0IEMgMjM3LjYwMDMsNDkuNTM1MDQ4IDExOC44MDAxLDUwLjU2MTE5NyAwLDUyLjQ3MzU2NyBjIDExNS41ODE3LDEuOTEyMzcgMjMxLjExNjksMi44OTE4NzcgMzQ2LjY5ODcsMy41NDQ4ODEiLz4KICA8cGF0aCBkPSJtIDMxMi44ODI0LDEuMDI2MTUgaCAxMC4wMjgyIHYgMTcuODY0MzM0IGggMC40NjY1IEwgMzQ2LjY5ODcsMS4wMjYxNSBoIDEzLjUyNjUgbCAtMjYuMzUzNCwxOS40OTY4NDUgMjguMTI1OCwyMi42Njg1ODEgaCAtMTQuMDg2MiBsIC0yNC40NDEsLTIwLjcwOTU2OCBoIC0wLjU1OTggdiAyMC43MDk1NjggaCAtMTAuMDI4MiB6IG0gLTIwLjI0MzIsOS44ODgzNTIgQyAyODguNDg4LDcuNjQ5NDggMjg0LjY2MzIsNi43NjMyNiAyODAuNzkxOSw2Ljc2MzI2IGMgLTExLjYxNDIsMCAtMTkuMzEwMyw2LjY2OTk3MyAtMTkuMzEwMywxNS4wNjU3NDQgMCw5LjAwMjEzMiA3LjY5NjEsMTUuNjcyMTA1IDE5LjMxMDMsMTUuNjcyMTA1IDQuNTI0MywwIDguOTA4OCwtMS41MzkyMjQgMTIuNjQwMywtNS4xMzA3NDggbCA4LjI1NTgsNC40MzExMDEgYyAtNS4wODQxLDUuMjI0MDM1IC0xMi43MzM2LDcuNTA5NTUgLTIwLjk4OTQsNy41MDk1NSAtMTcuMzUxMywwIC0yOS43NTg0LC04LjgxNTU1OSAtMjkuNzU4NCwtMjEuOTY4OTMzIEMgMjUwLjk0MDIsOC44MTU1NTkgMjYzLjM0NzMsMCAyODAuNjk4NiwwIGMgNy42NDk0LDAgMTQuMTc5NSwxLjg2NTcyNyAxOS43Myw2LjY2OTk3MyB6IE0gMjI3LjA1ODksMS4wMjYxNSBoIDEwLjAyODMgdiA0Mi4xNjU0MjYgaCAtMTAuMDI4MyB6IG0gLTU0LjM4NTksMCBoIDE5LjU5MDEgYyAxMC44MjEyLDAgMjAuOTg5NCwyLjYxMjAxNyAyMC45ODk0LDEyLjA4MDU4MSAwLDYuMDYzNjEyIC00LjcxMDksMTAuNTQxMzU3IC0xMy4wNiwxMS40Mjc1NzcgbCAxNC45NzI0LDE4LjY1NzI2OCBIIDIwMy4wODQzIEwgMTkwLjAyNDIsMjUuMzI3MjQyIGggLTcuMzIyOSBWIDQzLjE5MTU3NiBIIDE3Mi42NzMgWiBtIDE3LjgxNzcsMTcuODY0MzM0IGMgNS42NDM4LDAgMTIuMjY3MSwtMC4zNzMxNDUgMTIuMjY3MSwtNS44MzAzOTYgMCwtNC45OTA4MiAtNi4yMDM1LC01LjU5NzE4MSAtMTEuMzgwOSwtNS41OTcxODEgaCAtOC42NzU2IFYgMTguODkwNDg0IFogTSAxMTguMDA3MiwxLjAyNjE1IGggMTkuNTkwMSBjIDEwLjgyMTIsMCAyMC45ODk0LDIuNjEyMDE3IDIwLjk4OTQsMTIuMDgwNTgxIDAsNi4wNjM2MTIgLTQuNzEwOSwxMC41NDEzNTcgLTEzLjA2LDExLjQyNzU3NyBsIDE0Ljk3MjQsMTguNjU3MjY4IEggMTQ4LjQxODUgTCAxMzUuMzU4NCwyNS4zMjcyNDIgaCAtNy4zMjI5IHYgMTcuODY0MzM0IGggLTEwLjAyODMgeiBtIDE3LjgxNzcsMTcuODY0MzM0IGMgNS42NDM4LDAgMTIuMjY3MSwtMC4zNzMxNDUgMTIuMjY3MSwtNS44MzAzOTYgMCwtNC45OTA4MiAtNi4yMDM1LC01LjU5NzE4MSAtMTEuMzgwOSwtNS41OTcxODEgaCAtOC42NzU2IFYgMTguODkwNDg0IFogTSA3NC4yNTU5LDEuMDI2MTUgaCA4LjY3NTYgTCAxMDcuMTg2LDQzLjE5MTU3NiBIIDk1LjcxMTcgTCA5MC40NDExLDMzLjUzNjQ0IEggNjYgbCAtNS4wMzc0LDkuNjU1MTM2IEggNDkuNzY4MiBaIE0gODYuOTg5NSwyNy4wOTk2ODIgNzguMzEzOCw5LjkzNDk5NSA2OS40OTgzLDI3LjA5OTY4MiBaIE0gMC4wNDY2LDEuMDI2MTUgaCAyMS45MjIzIGMgOC40ODkxLDAgMTcuMjU4LDIuOTM4NTE5IDE3LjI1OCwxMC41ODggMCw0Ljc1NzYwMyAtMy45NjQ3LDcuOTI5MzM5IC05Ljc5NTEsOS4yMzUzNDcgdiAwLjEzOTkzIGMgNy4wODk4LDAuNjA2MzYxIDEyLjE3MzksNC43NTc2MDMgMTIuMTczOSwxMC4xNjgyMTEgMCw5LjE4ODcwNSAtMTAuNjgxMywxMi4wMzM5MzggLTIxLjMxNiwxMi4wMzM5MzggSCAwLjA0NjYgWiBtIDEwLjAyODMsMTcuMTE4MDQ0IGggOS4xNDIgYyA2LjY3LDAgMTAuMDI4MywtMi4xNDU1ODYgMTAuMDI4MywtNS4zMTczMjIgMCwtMy42MzgxNjcgLTMuMzU4MywtNS40MTA2MDggLTEwLjkxNDUsLTUuNDEwNjA4IGggLTguMjU1OCB6IG0gMCwxOC42MTA2MjUgaCA5LjIzNTMgYyA1LjE3NzQsMCAxMi4zMTM4LC0wLjY1MzAwNSAxMi4zMTM4LC02LjIwMzU0MiAwLC00LjQzMTEwMSAtMy44MjQ3LC01Ljk3MDMyNiAtMTEuOTQwNiwtNS45NzAzMjYgaCAtOS42MDg1IHoiIHN0eWxlPSJmaWxsOiMwMDU1ODE7c3Ryb2tlLXdpZHRoOjAuNDY2NDMxNzEiLz4KPC9zdmc+Cg=="><div class="brandtag">Medio ambiente<br>Monitoreo meteorológico</div></div></div>
-<div class="hero"><div class="heroinner"><div class="eyebrow">Planificación de campo</div><h1>Proyección de lluvias</h1><p>Precipitaciones previstas por área de trabajo</p><div id="stamp" class="stamp">Fuente · informes PDF</div></div></div>
+<div class="brandbar"><div class="brandinner"><img class="logo" alt="Barrick" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNjEuOTk3NTkiIGhlaWdodD0iNTYuMDE4NDQ4IiB2aWV3Qm94PSIwIDAgMzYxLjk5NzU5IDU2LjAxODQ0OCI+CiAgPHBhdGggc3R5bGU9ImZpbGw6I2EzOTE2MTtzdHJva2Utd2lkdGg6MC40NjY0MzE3MSIgZD0ibSAzNDYuNjk4Nyw1Ni4wMTg0NDggYyAzLjIxODMsLTEuMzA2MDA4IDExLjYxNDEsLTYuMTEwMjU1IDE1LjI5ODksLTcuMTgzMDQ4IC0zLjY4NDgsMCAtMS44NjU3LDAuMDQ2NjQgLTUuNTUwNSwwLjA0NjY0IEMgMjM3LjYwMDMsNDkuNTM1MDQ4IDExOC44MDAxLDUwLjU2MTE5NyAwLDUyLjQ3MzU2NyBjIDExNS41ODE3LDEuOTEyMzcgMjMxLjExNjksMi44OTE4NzcgMzQ2LjY5ODcsMy41NDQ4ODEiLz4KICA8cGF0aCBkPSJtIDMxMi44ODI0LDEuMDI2MTUgaCAxMC4wMjgyIHYgMTcuODY0MzM0IGggMC40NjY1IEwgMzQ2LjY5ODcsMS4wMjYxNSBoIDEzLjUyNjUgbCAtMjYuMzUzNCwxOS40OTY4NDUgMjguMTI1OCwyMi42Njg1ODEgaCAtMTQuMDg2MiBsIC0yNC40NDEsLTIwLjcwOTU2OCBoIC0wLjU1OTggdiAyMC43MDk1NjggaCAtMTAuMDI4MiB6IG0gLTIwLjI0MzIsOS44ODgzNTIgQyAyODguNDg4LDcuNjQ5NDggMjg0LjY2MzIsNi43NjMyNiAyODAuNzkxOSw2Ljc2MzI2IGMgLTExLjYxNDIsMCAtMTkuMzEwMyw2LjY2OTk3MyAtMTkuMzEwMywxNS4wNjU3NDQgMCw5LjAwMjEzMiA3LjY5NjEsMTUuNjcyMTA1IDE5LjMxMDMsMTUuNjcyMTA1IDQuNTI0MywwIDguOTA4OCwtMS41MzkyMjQgMTIuNjQwMywtNS4xMzA3NDggbCA4LjI1NTgsNC40MzExMDEgYyAtNS4wODQxLDUuMjI0MDM1IC0xMi43MzM2LDcuNTA5NTUgLTIwLjk4OTQsNy41MDk1NSAtMTcuMzUxMywwIC0yOS43NTg0LC04LjgxNTU1OSAtMjkuNzU4NCwtMjEuOTY4OTMzIEMgMjUwLjk0MDIsOC44MTU1NTkgMjYzLjM0NzMsMCAyODAuNjk4NiwwIGMgNy42NDk0LDAgMTQuMTc5NSwxLjg2NTcyNyAxOS43Myw2LjY2OTk3MyB6IE0gMjI3LjA1ODksMS4wMjYxNSBoIDEwLjAyODMgdiA0Mi4xNjU0MjYgaCAtMTAuMDI4MyB6IG0gLTU0LjM4NTksMCBoIDE5LjU5MDEgYyAxMC44MjEyLDAgMjAuOTg5NCwyLjYxMjAxNyAyMC45ODk0LDEyLjA4MDU4MSAwLDYuMDYzNjEyIC00LjcxMDksMTAuNTQxMzU3IC0xMy4wNiwxMS40Mjc1NzcgbCAxNC45NzI0LDE4LjY1NzI2OCBIIDIwMy4wODQzIEwgMTkwLjAyNDIsMjUuMzI3MjQyIGggLTcuMzIyOSBWIDQzLjE5MTU3NiBIIDE3Mi42NzMgWiBtIDE3LjgxNzcsMTcuODY0MzM0IGMgNS42NDM4LDAgMTIuMjY3MSwtMC4zNzMxNDUgMTIuMjY3MSwtNS44MzAzOTYgMCwtNC45OTA4MiAtNi4yMDM1LC01LjU5NzE4MSAtMTEuMzgwOSwtNS41OTcxODEgaCAtOC42NzU2IFYgMTguODkwNDg0IFogTSAxMTguMDA3MiwxLjAyNjE1IGggMTkuNTkwMSBjIDEwLjgyMTIsMCAyMC45ODk0LDIuNjEyMDE3IDIwLjk4OTQsMTIuMDgwNTgxIDAsNi4wNjM2MTIgLTQuNzEwOSwxMC41NDEzNTcgLTEzLjA2LDExLjQyNzU3NyBsIDE0Ljk3MjQsMTguNjU3MjY4IEggMTQ4LjQxODUgTCAxMzUuMzU4NCwyNS4zMjcyNDIgaCAtNy4zMjI5IHYgMTcuODY0MzM0IGggLTEwLjAyODMgeiBtIDE3LjgxNzcsMTcuODY0MzM0IGMgNS42NDM4LDAgMTIuMjY3MSwtMC4zNzMxNDUgMTIuMjY3MSwtNS44MzAzOTYgMCwtNC45OTA4MiAtNi4yMDM1LC01LjU5NzE4MSAtMTEuMzgwOSwtNS41OTcxODEgaCAtOC42NzU2IFYgMTguODkwNDg0IFogTSA3NC4yNTU5LDEuMDI2MTUgaCA4LjY3NTYgTCAxMDcuMTg2LDQzLjE5MTU3NiBIIDk1LjcxMTcgTCA5MC40NDExLDMzLjUzNjQ0IEggNjYgbCAtNS4wMzc0LDkuNjU1MTM2IEggNDkuNzY4MiBaIE0gODYuOTg5NSwyNy4wOTk2ODIgNzguMzEzOCw5LjkzNDk5NSA2OS40OTgzLDI3LjA5OTY4MiBaIE0gMC4wNDY2LDEuMDI2MTUgaCAyMS45MjIzIGMgOC40ODkxLDAgMTcuMjU4LDIuOTM4NTE5IDE3LjI1OCwxMC41ODggMCw0Ljc1NzYwMyAtMy45NjQ3LDcuOTI5MzM5IC05Ljc5NTEsOS4yMzUzNDcgdiAwLjEzOTkzIGMgNy4wODk4LDAuNjA2MzYxIDEyLjE3MzksNC43NTc2MDMgMTIuMTczOSwxMC4xNjgyMTEgMCw5LjE4ODcwNSAtMTAuNjgxMywxMi4wMzM5MzggLTIxLjMxNiwxMi4wMzM5MzggSCAwLjA0NjYgWiBtIDEwLjAyODMsMTcuMTE4MDQ0IGggOS4xNDIgYyA2LjY3LDAgMTAuMDI4MywtMi4xNDU1ODYgMTAuMDI4MywtNS4zMTczMjIgMCwtMy42MzgxNjcgLTMuMzU4MywtNS40MTA2MDggLTEwLjkxNDUsLTUuNDEwNjA4IGggLTguMjU1OCB6IG0gMCwxOC42MTA2MjUgaCA5LjIzNTMgYyA1LjE3NzQsMCAxMi4zMTM4LC0wLjY1MzAwNSAxMi4zMTM4LC02LjIwMzU0MiAwLC00LjQzMTEwMSAtMy44MjQ3LC01Ljk3MDMyNiAtMTEuOTQwNiwtNS45NzAzMjYgaCAtOS42MDg1IHoiIHN0eWxlPSJmaWxsOiMwMDU1ODE7c3Ryb2tlLXdpZHRoOjAuNDY2NDMxNzEiLz4KPC9zdmc+Cg=="><div class="brandtag">Seguridad y Salud Ocupacional<br>Exploraciones · Pronóstico de lluvias</div></div></div>
+<div class="hero"><div class="heroinner"><h1>Pronóstico de precipitaciones – Exploraciones</h1><p>Pronóstico de precipitaciones previstas por proyecto</p><div id="stamp" class="stamp">Fuente · informes PDF</div></div></div>
 <main>
 <section class="toolbar" aria-label="Filtros">
 <div class="field"><label for="projects">Área / proyecto</label><select id="projects"></select></div>
 <div class="field"><label for="from">Desde</label><input type="date" id="from"></div>
 <div class="field"><label for="to">Hasta</label><input type="date" id="to"></div>
 <button id="all">Todo el periodo</button><div class="grow"></div>
-<button id="email">Resumen para correo</button><button id="thresholds">Umbrales de lluvia</button><button id="csv">Exportar CSV</button><button id="print">Imprimir</button><button id="upload" class="primary">Cargar PDF</button>
+<button id="email">Resumen para correo</button><button id="print">Imprimir</button><button id="upload" class="primary">Cargar PDF</button>
 <input id="files" type="file" accept=".pdf,application/pdf" multiple hidden>
 </section>
 <div id="sampleNote" class="notice" hidden></div>
-<div class="tabs" role="tablist"><button id="planTab" class="active" role="tab" aria-selected="true">Planificación diaria</button><button id="hourTab" role="tab" aria-selected="false">Detalle horario</button></div>
 <section class="status" id="status" aria-live="polite">
 <div><h2 id="statusTitle"></h2><p id="statusText"></p></div>
 <div><b id="stripTitle"></b><div class="strip" id="strip"></div>
@@ -132,31 +134,19 @@ button,input,select{border-radius:9px}
 <div class="muted">Azul: con lluvia · Verde claro: seco · Rayado: sin dato</div></div>
 </section>
 <div class="cards">
+<div class="card"><span class="metric-icon"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="8" y="11" width="32" height="29" rx="4" stroke="currentColor" stroke-width="2.5"/><path d="M8 19h32M16 7v8m16-8v8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="m21 27-3 6m8-6-3 6m8-6-3 6" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></span><div class="muted">Próxima lluvia</div><strong id="next">—</strong><small id="nextNote"></small></div>
 <div class="card"><span class="metric-icon"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 5C18 14 12 21 12 29a12 12 0 0 0 24 0C36 21 30 14 24 5Z" stroke="currentColor" stroke-width="2.5"/><path d="M18 30c0 4 3 7 7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span><div class="muted">Lluvia acumulada</div><strong id="total">—</strong><small>Periodo seleccionado</small></div>
 <div class="card"><span class="metric-icon"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M12 29a10 10 0 0 1 1-20 14 14 0 0 1 26 7 8 8 0 0 1-2 16H12Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="m17 36-2 5m12-5-2 5m12-5-2 5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span><div class="muted">Días con lluvia</div><strong id="wet">—</strong><small>Según datos disponibles</small></div>
 <div class="card"><span class="metric-icon"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M12 27a10 10 0 0 1 1-19 14 14 0 0 1 26 8 8 8 0 0 1-2 15H12Z" stroke="currentColor" stroke-width="2.5"/><path d="m25 29-7 11h7l-2 6 11-14h-8l3-7" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg></span><div class="muted">Días de lluvia fuerte*</div><strong id="strong">—</strong><small id="strongLabel">Umbral configurable</small></div>
-<div class="card"><span class="metric-icon"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M9 29a10 10 0 0 1 3-19 14 14 0 0 1 26 8 8 8 0 0 1-3 14H9Z" stroke="currentColor" stroke-width="2.4"/><path d="m16 36-2 5m12-5-2 5m12-5-2 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><div class="muted">Mayor acumulado diario</div><strong id="peak">—</strong><small id="peakDate">Periodo seleccionado</small></div>
-<div class="card"><div class="muted">Próxima lluvia</div><strong id="next">—</strong><small id="nextNote"></small></div>
-<div class="card"><div class="muted">Ventana seca más larga</div><strong id="window">—</strong><small id="windowNote"></small></div>
-<div class="card"><div class="muted">Máxima intensidad horaria</div><strong id="hourMax">—</strong><small id="hourMaxNote"></small></div>
-<div class="card"><div class="muted">Cobertura de datos</div><strong id="coverage">—</strong><small id="coverageNote"></small></div>
 </div>
 <div id="planView" role="tabpanel">
 <section class="panel"><div class="head"><h2 class="weather-heading"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M8 21a7 7 0 0 1 1-14 10 10 0 0 1 18 7 6 6 0 0 1-5 10H8" stroke="currentColor" stroke-width="2"/><path d="m11 26-1 3m8-3-1 3m8-3-1 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Proyección de precipitación</h2><span class="muted">mm / día</span></div>
 <div id="legend" class="legend"></div><div class="chartwrap"><div class="rainchart" id="chart"></div></div>
 <div class="note">Selecciona una barra para ver el detalle. *Clasificación operativa por acumulado diario, ajustable para cada operación. No equivale a una alerta meteorológica oficial.</div>
 <div id="summary" class="summarytext" role="status"></div></section>
-<section class="panel"><div class="head"><h2>Calendario de lluvias</h2><span class="muted" id="count"></span></div>
-<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Condición</th><th>Precipitación</th><th>Horas con lluvia</th><th>Cobertura</th><th>Detalle</th></tr></thead><tbody id="days"></tbody></table></div>
-<div class="note">Una barra con trama indica cobertura horaria parcial. Un día sin datos no se interpreta como seco.</div></section>
+
 <section class="panel"><div class="head"><h2>Comparación entre áreas</h2><span class="muted">Selecciona una celda para ver el día</span></div>
 <div class="tablewrap"><table id="matrix"></table></div><div class="note" id="matrixNote"></div></section>
-</div>
-<div id="hourView" role="tabpanel" hidden>
-<section class="panel"><div class="head"><h2>Detalle de condiciones</h2><select id="daySelect" aria-label="Fecha"></select></div>
-<div id="hourGrid"></div><div class="note">Las horas corresponden a la fecha local del informe. Se muestran únicamente los registros disponibles.</div></section>
-<section class="panel"><div class="head"><h2>Otros parámetros del día</h2></div><div class="cards" id="otherCards" style="padding:0 14px"></div>
-<div class="note">Promedios de los registros disponibles. La temperatura, nubosidad y viento complementan la revisión de lluvias.</div></section>
 </div>
 <details><summary>Fuentes PDF y respaldos</summary>
 <p class="muted">Conecta una carpeta para revisar sus PDF mientras la página esté abierta. El navegador solicita permiso de lectura.</p>
@@ -165,6 +155,24 @@ button,input,select{border-radius:9px}
 </details>
 <div id="dropzone">Arrastra aquí tus PDF o utiliza Cargar PDF.</div>
 <div id="message" role="status"></div>
+<div id="hiddenParts" hidden aria-hidden="true">
+<button id="thresholds"></button><button id="csv"></button>
+<div class="tabs" role="tablist"><button id="planTab" class="active" role="tab" aria-selected="true">Planificación diaria</button><button id="hourTab" role="tab" aria-selected="false">Detalle horario</button></div>
+<div class="card"><span class="metric-icon"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M9 29a10 10 0 0 1 3-19 14 14 0 0 1 26 8 8 8 0 0 1-3 14H9Z" stroke="currentColor" stroke-width="2.4"/><path d="m16 36-2 5m12-5-2 5m12-5-2 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><div class="muted">Mayor acumulado diario</div><strong id="peak">—</strong><small id="peakDate">Periodo seleccionado</small></div>
+<div class="card"><div class="muted">Ventana seca más larga</div><strong id="window">—</strong><small id="windowNote"></small></div>
+<div class="card"><div class="muted">Máxima intensidad horaria</div><strong id="hourMax">—</strong><small id="hourMaxNote"></small></div>
+<div class="card"><div class="muted">Cobertura de datos</div><strong id="coverage">—</strong><small id="coverageNote"></small></div>
+<section class="panel"><div class="head"><h2>Calendario de lluvias</h2><span class="muted" id="count"></span></div>
+<div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Condición</th><th>Precipitación</th><th>Horas con lluvia</th><th>Cobertura</th><th>Detalle</th></tr></thead><tbody id="days"></tbody></table></div>
+<div class="note">Una barra con trama indica cobertura horaria parcial. Un día sin datos no se interpreta como seco.</div></section>
+<div id="hourView" role="tabpanel" hidden>
+<section class="panel"><div class="head"><h2>Detalle de condiciones</h2><select id="daySelect" aria-label="Fecha"></select></div>
+<div id="hourGrid"></div><div class="note">Las horas corresponden a la fecha local del informe. Se muestran únicamente los registros disponibles.</div></section>
+<section class="panel"><div class="head"><h2>Otros parámetros del día</h2></div><div class="cards" id="otherCards" style="padding:0 14px"></div>
+<div class="note">Promedios de los registros disponibles. La temperatura, nubosidad y viento complementan la revisión de lluvias.</div></section>
+</div>
+</div>
+
 <footer>Herramienta de apoyo para la planificación de viajes. Confirma las condiciones de ruta y los avisos oficiales antes de desplazarte. Los datos se actualizan solos cuando llega un nuevo pronóstico. <a href="https://commons.wikimedia.org/wiki/File:Barrick_Gold_logo.svg" target="_blank" rel="noopener">Origen del logotipo</a>.</footer>
 </main>
 <dialog id="thresholdDialog"><form id="thresholdForm"><h2>Umbrales de planificación</h2>
@@ -463,7 +471,7 @@ function valid(v){
  return Array.isArray(v)&&v.length<10000&&v.every(r=>r&&typeof r.project==="string"&&typeof r.file==="string"&&validDate(r.issue)&&((r.rows||[]).length||(r.hours||[]).length)&&Array.isArray(r.rows||[])&&Array.isArray(r.hours||[])&&(r.rows||[]).every(row)&&(r.hours||[]).every(h=>row(h)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(h.time)));
 }
 let reports=[];
-let limits=load(LIMIT,{moderate:5,heavy:10});
+let limits={moderate:5,heavy:10};
 if(!finite(limits?.moderate)||!finite(limits?.heavy)||limits.moderate<=0||limits.heavy<=limits.moderate)limits={moderate:5,heavy:10};
 let active=reports.some(r=>r.project==="POMABAMBA")?"POMABAMBA":reports[0]?.project||"",selected="",directory=null,busy=false,notes=[],tab="plan";
 function message(s){$("message").textContent=s}
@@ -529,7 +537,8 @@ function rainHours(d){
  return d.rain>0?"Sin horario":"—";
 }
 function openDay(project,date){
- active=project;selected=date;listProjects();render();showTab("hour");
+ active=project;selected=date;listProjects();render();
+ $("status").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function showTab(t){
  tab=t;$("planView").hidden=t!=="plan";$("hourView").hidden=t!=="hour";
